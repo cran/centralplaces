@@ -1,0 +1,68 @@
+Package: centralplaces
+Type: Package
+Title: Settlement Hierarchies from Service Inventories and Flows
+Version: 0.1.0
+Authors@R: 
+    person("Yusuf", "Eminoğlu", email = "geospacephilo@gmail.com",
+           role = c("aut", "cre", "cph"),
+           comment = c(ORCID = "0009-0005-6000-2934"))
+Description: Settlements are ranked into service tiers from two kinds of
+    evidence: the inventory of central functions each settlement offers and
+    the flows of people who travel to it for services. The inventory side
+    provides the Guttman scalogram with the coefficients of reproducibility
+    (Guttman (1944) <doi:10.2307/2086306>) and scalability (Menzel (1953)
+    <doi:10.1086/266460>), centrality indices from location coefficients
+    (Davies (1967) <doi:10.1080/00420986720080041>), population thresholds of
+    functions (Berry and Garrison (1958) <doi:10.2307/142299>), estimated
+    here by logistic regression, and the classification of scores into
+    levels by the exact optimal partition of Fisher (1958)
+    <doi:10.1080/01621459.1958.10501479> or by head/tail breaks (Jiang (2013)
+    <doi:10.1080/00330124.2012.700499>). The flow side provides dominant
+    flows and nodal regions (Nystuen and Dacey (1961)
+    <doi:10.1007/BF01969070>), weighted degree (Opsahl et al. (2010)
+    <doi:10.1016/j.socnet.2010.03.006>), PageRank, hub and authority scores,
+    the dominance index and entropy of a flow system (Limtanakool et al.
+    (2007) <doi:10.1080/00420980701518990>), its functional polycentricity
+    (Green (2007) <doi:10.1080/00420980701518941>), sector providers, and an
+    integrated degree with the multiplex participation coefficient
+    (Battiston et al. (2014) <doi:10.1103/PhysRevE.89.032804>). Rank-size
+    estimation with the rank minus one half correction (Gabaix and Ibragimov
+    (2011) <doi:10.1198/jbes.2009.06157>), primacy indices, the
+    nearest-neighbour ratio of Clark and Evans (1954) <doi:10.2307/1931034>,
+    Huff (1964) <doi:10.2307/1249154> market areas, breaking points and the
+    weighted kappa agreement of two hierarchies are included as well.
+    Functional regions are delimited by Intramax hierarchical aggregation
+    (Masser and Brown (1975) <doi:10.1068/a070509>); production-,
+    attraction- and doubly constrained and unconstrained gravity models of
+    the flows are fitted by Poisson regression (Flowerdew and Aitkin (1982)
+    <doi:10.1111/j.1467-9787.1982.tb00744.x>) within the family of spatial
+    interaction models of Wilson (1971) <doi:10.1068/a030001>; accessibility
+    is measured by the two-step floating catchment area (2SFCA) method (Luo
+    and Wang (2003) <doi:10.1068/b29120>) with optional distance decay (Luo
+    and Qi (2009) <doi:10.1016/j.healthplace.2009.06.002>); the stability of
+    the integrated degree under uncertain flows and weights is assessed by
+    Monte Carlo simulation; and the upper tail of the size distribution by
+    the estimator of Hill (1975) <doi:10.1214/aos/1176343247> and by the
+    power-law fit of Clauset et al. (2009) <doi:10.1137/070710111>, with
+    its start chosen by the Kolmogorov-Smirnov distance and a bootstrap
+    goodness-of-fit test. Written in base R; plain data frames and 'sf'
+    objects are accepted, and a synthetic region with planted tiers serves
+    the examples.
+License: GPL (>= 2)
+URL: https://gitlab.com/geophilo1/centralplaces,
+        https://geophilo1.gitlab.io/centralplaces/
+Depends: R (>= 4.1.0)
+Imports: graphics, grDevices, stats, utils
+Suggests: igraph, knitr, rmarkdown, sf, testthat (>= 3.0.0)
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+Encoding: UTF-8
+Language: en-GB
+Config/roxygen2/version: 8.1.1
+NeedsCompilation: no
+Packaged: 2026-11-28 15:33:52 UTC; YE
+Author: Yusuf Eminoğlu [aut, cre, cph] (ORCID:
+    <https://orcid.org/0009-0005-6000-2934>)
+Maintainer: Yusuf Eminoğlu <geospacephilo@gmail.com>
+Repository: CRAN
+Date/Publication: 2026-12-23 18:30:02 UTC

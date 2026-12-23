@@ -1,0 +1,657 @@
+---
+title: "Settlement hierarchy of a synthetic region"
+output:
+  rmarkdown::html_vignette:
+    math_method: katex
+vignette: >
+  %\VignetteIndexEntry{Settlement hierarchy of a synthetic region}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5.2, dpi = 72)
+```
+
+This vignette ranks the settlements of a synthetic region into service tiers, first
+from the services they offer and then from the flows of people who travel to them, and
+checks both against the tiers that were planted when the region was built.
+
+```{r}
+library(centralplaces)
+region <- demo_region()
+s <- region$settlements
+table(true_level = s$true_level)
+```
+
+`demo_region()` places one regional centre at the origin, six towns on a hexagon
+about 18 km away, twelve market villages at the positions of Christaller's (1966)
+marketing principle between them and 150 villages at random, at least 1.2 km apart.
+Populations are log-normal by tier, every one of 30 functions appears with a probability
+that rises with population around its planted threshold, and residents travel for
+education, health, trade and administration by a Huff model (see `?demo_region`).
+
+```{r map, fig.height = 5.6}
+tier_col <- c("#B91C1C", "#1D4ED8", "#047857", "grey50")
+tier_cex <- c(2.4, 1.6, 1.1, 0.55)
+tiers <- c("regional centre", "town", "market village", "village")
+op <- par(mar = c(4, 4, 1, 1))
+plot(s$x / 1000, s$y / 1000, asp = 1, pch = 19, col = tier_col[s$true_level],
+     cex = tier_cex[s$true_level], xlab = "x (km)", ylab = "y (km)")
+legend("topleft", legend = tiers, col = tier_col, pch = 19, pt.cex = c(1.6, 1.3, 1, 0.6),
+       bty = "n", cex = 0.85)
+par(op)
+```
+
+## The services inventory
+
+`region$services` holds the outlets of `r ncol(region$services)` functions in each
+settlement. The scalogram orders settlements by the number of functions they offer and
+functions by how many settlements have them. In a perfect cumulative (Guttman 1944)
+scale a settlement with $r$ functions has exactly the $r$ most common ones; every cell
+that departs from that ideal row is an error. When functions tie in how common they are,
+the tie is resolved in the settlement's favour, so the count does not depend on the order
+of the columns.
+
+```{r scalogram, fig.height = 6}
+sc <- scalogram(region$services)
+sc
+plot(sc, main = "Scalogram of the demo region (orange: Guttman errors)")
+```
+
+With $E$ errors in $N$ settlements and $M$ functions the coefficient of reproducibility
+is $\mathrm{CR} = 1 - E/(NM)$, here `r round(sc$CR, 3)`. Part of it comes from the margins
+alone: the minimum marginal reproducibility
+$\mathrm{MMR} = \frac{1}{M}\sum_j \max(p_j, 1 - p_j)$ is `r round(sc$MMR, 3)`, and the
+coefficient of scalability $\mathrm{CS} = (\mathrm{CR} - \mathrm{MMR})/(1 - \mathrm{MMR})$
+of Menzel (1953) is `r round(sc$CS, 3)`. This item-based form divides the errors by
+$\sum_j \min(n_j, N - n_j)$; Menzel divides by the smaller of that and the person-based
+maximum $\sum_i \min(r_i, M - r_i)$, which here is the larger one:
+
+```{r}
+n_j <- sc$col_totals
+r_i <- sc$row_totals
+c(item_based = sum(pmin(n_j, nrow(sc$matrix) - n_j)),
+  person_based = sum(pmin(r_i, ncol(sc$matrix) - r_i)))
+```
+
+A CS of at least 0.6 is often taken as the threshold for a scalable set of items. The
+demo region falls short of it: CR is high because most functions are either common or
+rare, but the planted presence follows a gentle logistic curve, so many settlements lack
+a function that smaller places have, or have one that larger places lack. The services
+form a clear gradient rather than a strict cumulative scale.
+
+## Centrality and function thresholds
+
+The location coefficient (Davies 1967; Marshall 1969) shares 100 points of every function
+among its outlets, $C_j = 100 / T_j$, so a settlement scores $c_i = \sum_j t_{ij} C_j$. The
+ubiquity weight shares the 100 points among the settlements that have the function
+instead, $w_j = 100 / n_j$, and scores presence only.
+
+```{r}
+lc <- centrality_scores(region$services)
+ub <- centrality_scores(region$services, "ubiquity")
+head(cbind(lc[, c("id", "n_functions", "n_outlets")], location_coefficient = lc$centrality,
+           ubiquity = ub$centrality))
+```
+
+The threshold of a function (Berry and Garrison 1958) is estimated here as the
+population at which a settlement offers it with probability one half in the logistic
+regression of presence on $\log_{10}$ population. The demo region knows the planted
+values:
+
+```{r thresholds, fig.width = 5.5, fig.height = 5.5}
+ft <- function_thresholds(region$services, s$population)
+ft$planted <- region$functions$threshold
+head(ft[order(ft$threshold), c("function_name", "ubiquity", "threshold", "planted", "separable")])
+op <- par(mar = c(4, 4, 1, 1))
+plot(ft$planted, ft$threshold, log = "xy", pch = ifelse(ft$separable, 1, 19),
+     xlab = "Planted threshold", ylab = "Estimated threshold")
+abline(0, 1, lty = 2)
+par(op)
+```
+
+Functions present in only a few large settlements are perfectly separated by population
+(open circles): the maximum-likelihood estimate does not exist and the threshold is the
+geometric mean of the largest population without and the smallest with the function.
+`r sum(ft$ubiquity == 1)` functions are present in a single settlement and carry a note
+saying so. Over the `r sum(!ft$separable, na.rm = TRUE)` functions with a logistic fit,
+the median absolute error is
+`r round(100 * median(abs(ft$threshold / ft$planted - 1)[!ft$separable]))` %.
+
+## From scores to levels
+
+`classify_hierarchy()` cuts a score into levels, level 1 being the top tier. Fisher's
+(1958) method finds the exact partition into $k$ classes with the smallest within-class
+sum of squares; head/tail breaks (Jiang 2013) split at the mean and keep splitting the
+head while it holds fewer than 40 % of the values. The goodness of variance fit
+$\mathrm{GVF} = 1 - \mathrm{SDCM}/\mathrm{SDAM}$ (Jenks 1967) and the weighted kappa
+against the planted tiers compare the choices:
+
+```{r}
+compare <- function(score, method) {
+  lev <- classify_hierarchy(score, method, k = 4)
+  data.frame(levels = paste(table(lev), collapse = " / "), gvf = round(attr(lev, "gvf"), 3),
+             kappa = round(hierarchy_agreement(lev, s$true_level)$kappa, 3))
+}
+rbind(location_fisher = compare(lc$centrality, "fisher"),
+      location_headtail = compare(lc$centrality, "headtail"),
+      ubiquity_fisher = compare(ub$centrality, "fisher"),
+      ubiquity_headtail = compare(ub$centrality, "headtail"))
+```
+
+```{r}
+share_r1 <- region$services["R1", ] / colSums(region$services)
+range(share_r1)
+lc$centrality[1] / sum(lc$centrality)
+```
+
+Location coefficients follow outlet counts. The regional centre holds between
+`r round(100 * min(share_r1))` % and `r round(100 * max(share_r1))` % of the outlets of
+each function and `r round(100 * lc$centrality[1] / sum(lc$centrality))` % of all
+location-coefficient points, so it stands far above the rest and Fisher's method spends
+its classes on the top. The ubiquity score rests on presence and separates the lower
+tiers; it is used from here on, and it is the default of `settlement_hierarchy()`.
+
+```{r}
+functional <- classify_hierarchy(ub$centrality, k = 4)
+attr(functional, "breaks")
+table(functional = functional, true = s$true_level)
+```
+
+## Rank-size and primacy
+
+```{r ranksize, fig.width = 5.5, fig.height = 4.5}
+rs <- rank_size(setNames(s$population, s$id))
+rs
+plot(rs)
+primacy(s$population)
+```
+
+The rank-size exponent comes from the regression of $\ln(r - 1/2)$ on $\ln P$ with the
+standard error $\hat\alpha\sqrt{2/n}$ of Gabaix and Ibragimov (2011). With
+$\hat\alpha =$ `r round(rs$alpha, 2)` the region is
+`r if (rs$alpha < 1) "more uneven" else "more even"` than Zipf's (1949) law
+($\alpha = 1$), and the regional centre is
+`r round(primacy(s$population)[["two_city"]], 1)` times as large as the largest town
+(the two-city primacy index of Jefferson 1939).
+
+## Spacing
+
+The Clark-Evans (1954) ratio compares the mean nearest-neighbour distance with
+$1/(2\sqrt{\rho})$, its expectation for a random pattern of the same density:
+
+```{r}
+ce <- clark_evans(s$x, s$y)
+round(unlist(ce[c("r_obs", "r_exp", "R", "z", "p")]), 4)
+```
+
+$R =$ `r round(ce$R, 2)` above 1 reflects the minimum spacing of the villages. Centres of a
+higher order lie further apart; under the marketing principle the spacing grows by
+$\sqrt 3 \approx 1.73$ from one level to the next higher one. The column `ratio` divides
+the spacing of the centres down to the level above by the spacing down to this level:
+
+```{r}
+sp_true <- attr(nearest_higher(s$x, s$y, s$true_level, s$id), "spacing")
+sp_true$ratio <- c(NA, sp_true$spacing[-nrow(sp_true)] / sp_true$spacing[-1])
+sp_true
+nh <- nearest_higher(s$x, s$y, functional, s$id)
+attr(nh, "spacing")
+head(nh[order(nh$level), ], 8)
+```
+
+Among the regional centre and the towns the mean nearest-neighbour distance is
+`r round(sp_true$spacing[2] / 1000, 1)` km; with the market villages added it falls to
+`r round(sp_true$spacing[3] / 1000, 1)` km, a ratio of `r round(sp_true$ratio[3], 2)`. The
+villages, scattered at random, do not follow the lattice.
+
+## Flows and nodal regions
+
+The flows table has one row per origin, destination and sector. `flow_matrix()` turns it
+into an origin-destination matrix `od`; flows within a settlement stay on the diagonal.
+
+```{r}
+head(region$flows)
+od <- flow_matrix(region$flows, ids = s$id)
+c(settlements = nrow(od), total = sum(od), within = sum(diag(od)))
+```
+
+Nystuen and Dacey (1961) link every settlement to the destination of its largest
+outflow when that destination is larger (here: receives more flow from other
+settlements); settlements whose largest flow goes to a smaller place are terminal
+centres.
+
+```{r}
+nod <- dominant_flows(od)
+nod
+table(depth = nod$depth, true = s$true_level)
+table(largest_flow_of_towns_to = nod$target[s$true_level == 2])
+```
+
+Every town sends its largest outflow to the regional centre, so the region forms a
+single nodal region with `r sum(nod$terminal)` terminal centre; the settlements at depth 2
+are its sub-centres and the places that depend on the regional centre directly, and those
+at depth 3 depend on a sub-centre.
+
+```{r nodal, fig.height = 5.6}
+p <- match(nod$parent, s$id)
+has <- !is.na(p)
+op <- par(mar = c(4, 4, 1, 1))
+plot(s$x / 1000, s$y / 1000, asp = 1, type = "n", xlab = "x (km)", ylab = "y (km)")
+segments(s$x[has] / 1000, s$y[has] / 1000, s$x[p[has]] / 1000, s$y[p[has]] / 1000,
+         col = grDevices::adjustcolor("grey20", 0.5), lwd = 0.5 + 2 * nod$share[has])
+points(s$x / 1000, s$y / 1000, pch = 19, col = tier_col[s$true_level],
+       cex = tier_cex[s$true_level])
+legend("topleft", legend = tiers, col = tier_col, pch = 19, pt.cex = c(1.6, 1.3, 1, 0.6),
+       bty = "n", cex = 0.85)
+par(op)
+```
+
+## Flow centrality and the flow system
+
+```{r}
+fc <- flow_centrality(od)
+head(fc[order(-fc$pagerank), c("id", "in_degree", "in_strength", "opsahl_in", "pagerank",
+                                "authority", "dominance")], 8)
+fs <- flow_system(od)
+str(fs)
+```
+
+PageRank (Brin and Page 1998) follows flows with probability 0.85 and jumps to a random
+settlement otherwise; authorities (Kleinberg 1999) receive flow from strong hubs; the
+Opsahl et al. (2010) degree rewards both many origins and large flows; and the dominance
+index $s^{in}_i / \bar s^{in}$ of Limtanakool et al. (2007) is above 1 for places that
+attract more than the average.
+
+The functional polycentricity $1 - \sigma(s)/\sigma(\max s, 0)$ of the in-strengths $s$
+(after Green 2007 and Burger and Meijers 2012) is `r round(fs$functional_polycentricity, 3)`
+for the whole system, which looks polycentric, but over many settlements the index is
+not monotone in concentration: when one settlement receives everything it is
+$1 - \sqrt{2/n}$, `r round(1 - sqrt(2 / nrow(od)), 3)` for $n = `r nrow(od)`$, higher than
+the demo region's value, and among ten settlements one receiver gives
+`r round(1 - sqrt(2 / 10), 3)` while five equal receivers give `r round(1 - sqrt(5 / 9), 3)`.
+It is meaningful among the main centres, where it measures how evenly they share the
+flows they receive from the whole region:
+
+```{r}
+top <- s$true_level <= 2
+s_top <- fc$in_strength[top]
+c(functional_polycentricity = 1 - sd(s_top) / sd(c(max(s_top), 0)),
+  top_share = max(s_top) / sum(s_top))
+```
+
+The regional centre receives `r round(100 * max(s_top) / sum(s_top))` % of the flow into
+the seven main centres, and their polycentricity is
+`r round(1 - sd(s_top) / sd(c(max(s_top), 0)), 3)`. `settlement_hierarchy()` reports
+this measure for the centres of its levels 1 and 2.
+
+## Sector providers and the integrated degree
+
+A settlement provides a sector when people from at least one other settlement travel
+to it for that sector.
+
+```{r}
+sec <- sector_scores(region$flows, ids = s$id)
+sec
+sapply(split(as.data.frame(sec$provider), s$true_level), colSums)
+```
+
+The integrated degree turns every sector's served flows into percentiles among its
+providers (non-providers 0), averages them with equal weights and classifies the result.
+The participation coefficient
+$P_i = \frac{M}{M-1}\left[1 - \sum_s (k_{is}/o_i)^2\right]$ of Battiston et al. (2014)
+shows whether a settlement draws origins in all sectors or in one only.
+
+```{r}
+ig <- integrated_degree(sec)
+ig
+table(integrated = ig$table$level, true = s$true_level)
+round(tapply(ig$table$participation, s$true_level, mean, na.rm = TRUE), 2)
+```
+
+## Agreement with the planted tiers
+
+```{r}
+agree <- function(a, b) unlist(hierarchy_agreement(a, b)[c("agreement", "kappa", "spearman")])
+round(rbind(functional_vs_true = agree(functional, s$true_level),
+            integrated_vs_true = agree(ig$table$level, s$true_level),
+            functional_vs_integrated = agree(functional, ig$table$level)), 3)
+```
+
+Cohen's (1968) weighted kappa uses the disagreement weights $|l_a - l_b|/(l_K - l_1)$: a
+town classified as a market village costs less than a town classified as a village.
+
+## Market areas
+
+The Huff (1964) model gives the probability that people at a place use each centre,
+$P_{ij} \propto A_j^{\alpha} d_{ij}^{-\beta}$ (Huff used $\alpha = 1$; the exponent is a
+later generalisation). With the centrality of the seven main centres as attractiveness,
+a 1 km grid shows their market areas:
+
+```{r huff, fig.height = 5.6}
+centres <- s[top, ]
+grid <- expand.grid(x = seq(-32, 32, by = 1) * 1000, y = seq(-32, 32, by = 1) * 1000)
+h <- huff(grid, centres, attractiveness = ub$centrality[top], alpha = 1, beta = 2)
+h
+area_col <- c("#FCA5A5", "#93C5FD", "#86EFAC", "#FDE68A", "#C4B5FD", "#F9A8D4", "#A5F3FC")
+z <- matrix(match(h$dominant$centre, centres$id), 65, 65)
+op <- par(mar = c(4, 4, 1, 1))
+image(seq(-32, 32), seq(-32, 32), z, col = area_col, asp = 1, xlab = "x (km)", ylab = "y (km)")
+contour(seq(-32, 32), seq(-32, 32), matrix(h$dominant$probability, 65, 65), add = TRUE,
+        levels = c(0.5, 0.75), col = "grey30", labcex = 0.6)
+points(s$x / 1000, s$y / 1000, pch = 19, cex = tier_cex[s$true_level],
+       col = tier_col[s$true_level])
+par(op)
+```
+
+Converse's (1949) breaking point between two centres lies where their pulls are equal,
+$d_B = d_{AB} / (1 + \sqrt{P_A / P_B})$ from the smaller centre B. For the regional
+centre and Town 1:
+
+```{r}
+d_ab <- sqrt(sum((unlist(centres[1, c("x", "y")]) - unlist(centres[2, c("x", "y")]))^2)) / 1000
+c(distance = d_ab,
+  from_town = breaking_point(d_ab, pop_a = centres$population[1], pop_b = centres$population[2]))
+```
+
+The breaking point lies
+`r round(breaking_point(d_ab, centres$population[1], centres$population[2]), 1)` km from
+Town 1, which is `r round(d_ab, 1)` km from the regional centre.
+
+## Functional regions
+
+Intramax (Masser and Brown 1975) groups settlements into functional regions by merging,
+step by step, the two regions whose mutual flows are largest relative to their total
+outflow and inflow, $T_{ab}/(O_a D_b) + T_{ba}/(O_b D_a)$.
+
+```{r intramax, fig.height = 5.6}
+im <- intramax(od, k = 7)
+im
+table(region = im$regions, true_level = s$true_level)
+region_col <- c("#1B9E77", "#D95F02", "#7570B3", "#E7298A", "#66A61E", "#E6AB02", "#A6761D")
+op <- par(mar = c(4, 4, 1, 1))
+plot(s$x / 1000, s$y / 1000, asp = 1, pch = 19, col = region_col[im$regions],
+     cex = tier_cex[s$true_level], xlab = "x (km)", ylab = "y (km)")
+par(op)
+```
+
+Small places with strong mutual trips merge first. The regional centre, which keeps
+`r round(100 * od["R1", "R1"] / sum(od["R1", ]))` % of its residents' trips and receives
+trips from every other settlement, has very large totals and joins late: with seven
+regions it shares its region with `r sum(im$regions == im$regions["R1"]) - 1`
+settlements. `as.hclust(im)` gives the whole merge tree for `stats::cutree()` and
+`plot()`.
+
+## Fitting the interaction model
+
+The demo flows were generated with a Huff model with $\alpha = 1$ and $\beta = 2$.
+`fit_interaction()` estimates both by Poisson regression (Flowerdew and Aitkin 1982) in
+the production-constrained member of Wilson's (1971) family of spatial interaction
+models, here for the health sector with the number of hospitals as attractiveness and an
+internal distance of 1 km for trips within a settlement, as in the generator:
+
+```{r}
+health <- flow_matrix(region$flows[region$flows$sector == "health", ], ids = s$id)
+d_m <- as.matrix(dist(s[c("x", "y")]))
+fh <- fit_interaction(health, attractiveness = region$services[, "hospital"], dist = d_m,
+                      self = TRUE, min_dist = 1000)
+fh
+```
+
+The fitted decay, $\hat\beta =$ `r round(fh$beta, 2)`, is steeper than the planted value,
+because the generator kept only the three most likely destinations of every settlement:
+the long, rare trips that would show the slower decay are missing. Fitted to the same
+Huff flows without that cut, the model returns the planted values:
+
+```{r}
+with_hospital <- which(region$services[, "hospital"] > 0)
+pts <- s[c("id", "x", "y")]
+p_huff <- huff(pts, pts[with_hospital, ], attractiveness = region$services[with_hospital, "hospital"],
+               alpha = 1, beta = 2, min_dist = 1000)$P
+full <- matrix(0, nrow(s), nrow(s), dimnames = list(s$id, s$id))
+full[, with_hospital] <- round(0.3 * s$population * p_huff)
+fit_full <- fit_interaction(full, attractiveness = region$services[, "hospital"], dist = d_m,
+                            self = TRUE, min_dist = 1000)
+round(c(alpha = fit_full$alpha, beta = fit_full$beta), 3)
+```
+
+The first fit reports a dispersion of `r round(fh$dispersion, 2)`, more than a Poisson
+model allows. It does not come from random variation: the demo flows are rounded
+expected values, and the untruncated fit leaves a dispersion of
+`r round(fit_full$dispersion, 2)`. It comes from the top-three cut, the misspecification
+that also pushes $\hat\beta$ to `r round(fh$beta, 2)`. With real flows, which do vary
+more than a Poisson model allows, the quasi-Poisson standard errors are the more honest
+ones, but no standard error corrects a bias.
+
+The doubly constrained model keeps the outflow and the inflow of every settlement and
+needs no attractiveness, because its destination effects take its place. The untruncated
+Huff flows are a special case of it, with the number of hospitals in the destination
+effects, so it returns the planted decay as well:
+
+```{r}
+fd <- fit_interaction(full, dist = d_m, model = "doubly", self = TRUE, min_dist = 1000)
+fd
+```
+
+## Accessibility to hospitals
+
+The two-step floating catchment area method (Luo and Wang 2003) divides the hospitals
+within reach of each settlement by the population they serve; the enhanced version
+(Luo and Qi 2009) weights them by distance inside the catchment. With a 15 km catchment:
+
+```{r accessibility, fig.height = 5.6}
+hosp <- data.frame(id = s$id, x = s$x, y = s$y, capacity = region$services[, "hospital"])
+hosp <- hosp[hosp$capacity > 0, ]
+acc <- accessibility_2sfca(s, hosp, d0 = 15000)
+acc
+# illustrative linear decay from 1 at the hospital to 0.2 at 15 km
+acc_decay <- accessibility_2sfca(s, hosp, d0 = 15000, decay = function(d) 1 - 0.8 * d / 15000)
+per_100k <- 1e5 * acc$accessibility$accessibility
+shade <- c("grey80", grDevices::hcl.colors(4, "Blues 3", rev = TRUE))
+quartiles <- quantile(per_100k[per_100k > 0], c(0.25, 0.5, 0.75))
+klass <- ifelse(per_100k == 0, 1, 2 + findInterval(per_100k, quartiles))
+op <- par(mar = c(4, 4, 1, 1))
+plot(s$x / 1000, s$y / 1000, asp = 1, pch = 19, col = shade[klass],
+     cex = tier_cex[s$true_level] + 0.3, xlab = "x (km)", ylab = "y (km)")
+points(hosp$x / 1000, hosp$y / 1000, pch = 3, cex = 1.6, lwd = 2, col = "#B91C1C")
+par(op)
+```
+
+Darker points have more hospitals per resident within 15 km, grey points none; crosses
+mark the `r nrow(hosp)` settlements with a hospital. In both versions the accessibility of
+all residents adds up to the `r sum(hosp$capacity)` hospitals:
+
+```{r}
+c(plain = sum(acc$accessibility$population * acc$accessibility$accessibility),
+  with_decay = sum(acc_decay$accessibility$population * acc_decay$accessibility$accessibility))
+```
+
+## How stable is the integrated degree?
+
+The integrated degree rests on sampled flows and on chosen sector weights, like any
+composite indicator (Saisana et al. 2005). `hierarchy_uncertainty()` redraws the trips
+of every settlement in every sector from a
+multinomial distribution and the sector weights from a Dirichlet distribution around the
+chosen ones, recomputes the integrated score and reads its level at the baseline class
+limits. Fisher's limits are the largest score of each class, so the settlement at the
+top of a class would move up with any rise of its score; the limits are therefore moved
+half-way to the next score (`u$breaks`):
+
+```{r}
+u <- hierarchy_uncertainty(region$flows, ids = s$id, n = 200, seed = 1)
+u
+round(u$breaks, 3)
+table(baseline_level = u$units$baseline_level, stable = u$units$p_baseline >= 0.9)
+low <- u$units[order(u$units$p_baseline), c("id", "baseline_score", "baseline_level", "p_baseline")]
+low$baseline_score <- round(low$baseline_score, 3)
+head(low)
+```
+
+`r sum(u$units$p_baseline < 0.9)` settlements keep their level in fewer than 90 % of the
+draws; their scores lie close to a class limit, and their tier should be read with care.
+
+## The upper tail of the size distribution
+
+The Hill (1975) estimator measures the tail exponent from the $k$ largest settlements,
+a complement to the rank-size regression. Its value depends on $k$:
+
+```{r hill, fig.width = 5.5, fig.height = 4.5}
+hl <- hill_alpha(s$population, k = 40)
+hl
+plot(hl)
+hl$kplot[hl$kplot$k %in% c(10, 20, 40, 80, 120), ]
+```
+
+The estimate moves from `r round(hl$kplot$alpha[hl$kplot$k == 20], 2)` at $k = 20$ to
+`r round(hl$kplot$alpha[hl$kplot$k == 80], 2)` at $k = 80$, which crosses the tiers: the
+synthetic region has no single power-law tail, and the rank-size exponent of
+`r round(rs$alpha, 2)` summarises all `r rs$n` settlements at once.
+
+The power-law fit of Clauset et al. (2009) chooses the start of the tail itself, by the
+Kolmogorov-Smirnov distance between the sizes and the fitted law, and tests the fit by a
+bootstrap:
+
+```{r powerlaw, fig.width = 5.5, fig.height = 4.5}
+pl <- power_law_tail(s$population, n_boot = 200, seed = 1)
+pl
+plot(pl)
+```
+
+Its exponent, `r round(pl$alpha, 2)`, is that of the density; the tail index
+$\alpha - 1$ = `r round(pl$tail_index, 2)` is on the scale of the Hill and rank-size
+exponents, for which Zipf's law is 1. `r if (pl$p_value == 0) "None" else round(pl$p_value * pl$n_valid)`
+of the `r pl$n_valid` synthetic samples is as far from its fitted law as the data
+(p = `r pl$p_value`); Clauset et al. rule a power law out below 0.1, and here it is
+ruled out: the populations of the synthetic region are drawn from four log-normal tiers.
+
+## Everything in one call
+
+`settlement_hierarchy()` runs the core analyses the inputs allow and returns one row per
+settlement with the key columns. By default the functional level rests on the ubiquity
+score; `functional_classes` and `integrated_classes` pass their own arguments to
+`classify_hierarchy()` for each level.
+
+```{r}
+h <- settlement_hierarchy(region$settlements, region$services, region$flows)
+h
+summary(h)
+head(h$settlements[, c("id", "population", "centrality", "functional_level", "pagerank",
+                       "parent", "integrated_level", "nearest_higher")])
+```
+
+## References
+
+Battiston, F., Nicosia, V. and Latora, V. (2014). Structural measures for multiplex
+networks. *Physical Review E*, 89(3), 032804.
+<https://doi.org/10.1103/PhysRevE.89.032804>
+
+Berry, B. J. L. and Garrison, W. L. (1958). The functional bases of the central place
+hierarchy. *Economic Geography*, 34(2), 145-154. <https://doi.org/10.2307/142299>
+
+Brin, S. and Page, L. (1998). The anatomy of a large-scale hypertextual Web search
+engine. *Computer Networks and ISDN Systems*, 30(1-7), 107-117.
+<https://doi.org/10.1016/S0169-7552(98)00110-X>
+
+Burger, M. and Meijers, E. (2012). Form follows function? Linking morphological and
+functional polycentricity. *Urban Studies*, 49(5), 1127-1149.
+<https://doi.org/10.1177/0042098011407095>
+
+Christaller, W. (1966). *Central Places in Southern Germany*. Translated by C. W. Baskin.
+Prentice-Hall.
+
+Clark, P. J. and Evans, F. C. (1954). Distance to nearest neighbor as a measure of
+spatial relationships in populations. *Ecology*, 35(4), 445-453.
+<https://doi.org/10.2307/1931034>
+
+Clauset, A., Shalizi, C. R. and Newman, M. E. J. (2009). Power-law distributions in
+empirical data. *SIAM Review*, 51(4), 661-703. <https://doi.org/10.1137/070710111>
+
+Cohen, J. (1968). Weighted kappa: nominal scale agreement provision for scaled
+disagreement or partial credit. *Psychological Bulletin*, 70(4), 213-220.
+<https://doi.org/10.1037/h0026256>
+
+Converse, P. D. (1949). New laws of retail gravitation. *Journal of Marketing*, 14(3),
+379-384. <https://doi.org/10.2307/1248191>
+
+Davies, W. K. D. (1967). Centrality and the central place hierarchy. *Urban Studies*,
+4(1), 61-79. <https://doi.org/10.1080/00420986720080041>
+
+Fisher, W. D. (1958). On grouping for maximum homogeneity. *Journal of the American
+Statistical Association*, 53(284), 789-798.
+<https://doi.org/10.1080/01621459.1958.10501479>
+
+Flowerdew, R. and Aitkin, M. (1982). A method of fitting the gravity model based on the
+Poisson distribution. *Journal of Regional Science*, 22(2), 191-202.
+<https://doi.org/10.1111/j.1467-9787.1982.tb00744.x>
+
+Gabaix, X. and Ibragimov, R. (2011). Rank - 1/2: a simple way to improve the OLS
+estimation of tail exponents. *Journal of Business and Economic Statistics*, 29(1),
+24-39. <https://doi.org/10.1198/jbes.2009.06157>
+
+Green, N. (2007). Functional polycentricity: a formal definition in terms of social
+network analysis. *Urban Studies*, 44(11), 2077-2103.
+<https://doi.org/10.1080/00420980701518941>
+
+Guttman, L. (1944). A basis for scaling qualitative data. *American Sociological Review*,
+9(2), 139-150. <https://doi.org/10.2307/2086306>
+
+Hill, B. M. (1975). A simple general approach to inference about the tail of a
+distribution. *The Annals of Statistics*, 3(5), 1163-1174.
+<https://doi.org/10.1214/aos/1176343247>
+
+Huff, D. L. (1964). Defining and estimating a trading area. *Journal of Marketing*,
+28(3), 34-38. <https://doi.org/10.2307/1249154>
+
+Jefferson, M. (1939). The law of the primate city. *Geographical Review*, 29(2),
+226-232. <https://doi.org/10.2307/209944>
+
+Jenks, G. F. (1967). The data model concept in statistical mapping. *International
+Yearbook of Cartography*, 7, 186-190.
+
+Jiang, B. (2013). Head/tail breaks: a new classification scheme for data with a
+heavy-tailed distribution. *The Professional Geographer*, 65(3), 482-494.
+<https://doi.org/10.1080/00330124.2012.700499>
+
+Kleinberg, J. M. (1999). Authoritative sources in a hyperlinked environment. *Journal of
+the ACM*, 46(5), 604-632. <https://doi.org/10.1145/324133.324140>
+
+Limtanakool, N., Dijst, M. and Schwanen, T. (2007). A theoretical framework and
+methodology for characterising national urban systems on the basis of flows of people:
+empirical evidence for France and Germany. *Urban Studies*, 44(11), 2123-2145.
+<https://doi.org/10.1080/00420980701518990>
+
+Luo, W. and Qi, Y. (2009). An enhanced two-step floating catchment area (E2SFCA) method
+for measuring spatial accessibility to primary care physicians. *Health and Place*,
+15(4), 1100-1107. <https://doi.org/10.1016/j.healthplace.2009.06.002>
+
+Luo, W. and Wang, F. (2003). Measures of spatial accessibility to health care in a GIS
+environment: synthesis and a case study in the Chicago region. *Environment and Planning
+B*, 30(6), 865-884. <https://doi.org/10.1068/b29120>
+
+Marshall, J. U. (1969). *The Location of Service Towns*. University of Toronto Press.
+
+Masser, I. and Brown, P. J. B. (1975). Hierarchical aggregation procedures for
+interaction data. *Environment and Planning A*, 7(5), 509-523.
+<https://doi.org/10.1068/a070509>
+
+Menzel, H. (1953). A new coefficient for scalogram analysis. *Public Opinion Quarterly*,
+17(2), 268-280. <https://doi.org/10.1086/266460>
+
+Nystuen, J. D. and Dacey, M. F. (1961). A graph theory interpretation of nodal regions.
+*Papers of the Regional Science Association*, 7(1), 29-42.
+<https://doi.org/10.1007/BF01969070>
+
+Opsahl, T., Agneessens, F. and Skvoretz, J. (2010). Node centrality in weighted
+networks: generalizing degree and shortest paths. *Social Networks*, 32(3), 245-251.
+<https://doi.org/10.1016/j.socnet.2010.03.006>
+
+Saisana, M., Saltelli, A. and Tarantola, S. (2005). Uncertainty and sensitivity analysis
+techniques as tools for the quality assessment of composite indicators. *Journal of the
+Royal Statistical Society A*, 168(2), 307-323.
+<https://doi.org/10.1111/j.1467-985X.2005.00350.x>
+
+Wilson, A. G. (1971). A family of spatial interaction models, and associated
+developments. *Environment and Planning A*, 3(1), 1-32.
+<https://doi.org/10.1068/a030001>
+
+Zipf, G. K. (1949). *Human Behavior and the Principle of Least Effort*. Addison-Wesley.

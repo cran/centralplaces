@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Settlement hierarchy of a synthetic region</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.15.2/dist/katex.min.js" data-external="1" defer integrity="sha256-bgI9WhLOPSUlPrdgHUg3rPIB2vq+D+mYkUTM3q0U8fw=" crossorigin="anonymous"></script>
+<script>document.addEventListener("DOMContentLoaded", function () {
+  var mathElements = document.getElementsByClassName("math");
+  var macros = [];
+  for (var i = 0; i < mathElements.length; i++) {
+    var texText = mathElements[i].firstChild;
+    if (mathElements[i].tagName == "SPAN") {
+      katex.render(texText.data, mathElements[i], {
+        displayMode: mathElements[i].classList.contains("display"),
+        throwOnError: false,
+        macros: macros,
+        fleqn: false
+      });
+    }}});
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.2/dist/katex.min.css" data-external="1">
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Settlement hierarchy of a synthetic
+region</h1>
+
+
+
+<p>This vignette ranks the settlements of a synthetic region into
+service tiers, first from the services they offer and then from the
+flows of people who travel to them, and checks both against the tiers
+that were planted when the region was built.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(centralplaces)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>region <span class="ot">&lt;-</span> <span class="fu">demo_region</span>()</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>s <span class="ot">&lt;-</span> region<span class="sc">$</span>settlements</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="fu">table</span>(<span class="at">true_level =</span> s<span class="sc">$</span>true_level)</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="co">#&gt; true_level</span></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a><span class="co">#&gt;   1   2   3   4 </span></span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="co">#&gt;   1   6  12 150</span></span></code></pre></div>
+<p><code>demo_region()</code> places one regional centre at the origin,
+six towns on a hexagon about 18 km away, twelve market villages at the
+positions of Christaller’s (1966) marketing principle between them and
+150 villages at random, at least 1.2 km apart. Populations are
+log-normal by tier, every one of 30 functions appears with a probability
+that rises with population around its planted threshold, and residents
+travel for education, health, trade and administration by a Huff model
+(see <code>?demo_region</code>).</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>tier_col <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;#B91C1C&quot;</span>, <span class="st">&quot;#1D4ED8&quot;</span>, <span class="st">&quot;#047857&quot;</span>, <span class="st">&quot;grey50&quot;</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>tier_cex <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">2.4</span>, <span class="fl">1.6</span>, <span class="fl">1.1</span>, <span class="fl">0.55</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>tiers <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;regional centre&quot;</span>, <span class="st">&quot;town&quot;</span>, <span class="st">&quot;market village&quot;</span>, <span class="st">&quot;village&quot;</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>op <span class="ot">&lt;-</span> <span class="fu">par</span>(<span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">4</span>, <span class="dv">1</span>, <span class="dv">1</span>))</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="fu">plot</span>(s<span class="sc">$</span>x <span class="sc">/</span> <span class="dv">1000</span>, s<span class="sc">$</span>y <span class="sc">/</span> <span class="dv">1000</span>, <span class="at">asp =</span> <span class="dv">1</span>, <span class="at">pch =</span> <span class="dv">19</span>, <span class="at">col =</span> tier_col[s<span class="sc">$</span>true_level],</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>     <span class="at">cex =</span> tier_cex[s<span class="sc">$</span>true_level], <span class="at">xlab =</span> <span class="st">&quot;x (km)&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;y (km)&quot;</span>)</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="fu">legend</span>(<span class="st">&quot;topleft&quot;</span>, <span class="at">legend =</span> tiers, <span class="at">col =</span> tier_col, <span class="at">pch =</span> <span class="dv">19</span>, <span class="at">pt.cex =</span> <span class="fu">c</span>(<span class="fl">1.6</span>, <span class="fl">1.3</span>, <span class="dv">1</span>, <span class="fl">0.6</span>),</span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>       <span class="at">bty =</span> <span class="st">&quot;n&quot;</span>, <span class="at">cex =</span> <span class="fl">0.85</span>)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">par</span>(op)</span></code></pre></div>
+<div id="the-services-inventory" class="section level2">
+<h2>The services inventory</h2>
+<p><code>region$services</code> holds the outlets of 30 functions in
+each settlement. The scalogram orders settlements by the number of
+functions they offer and functions by how many settlements have them. In
+a perfect cumulative (Guttman 1944) scale a settlement with <span class="math inline">r</span> functions has exactly the <span class="math inline">r</span> most common ones; every cell that departs
+from that ideal row is an error. When functions tie in how common they
+are, the tie is resolved in the settlement’s favour, so the count does
+not depend on the order of the columns.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>sc <span class="ot">&lt;-</span> <span class="fu">scalogram</span>(region<span class="sc">$</span>services)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>sc</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="co">#&gt; Scalogram: 169 settlements x 30 functions, 400 Guttman errors</span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co">#&gt;   reproducibility CR = 0.921, minimum marginal MMR = 0.859, scalability CS = 0.440</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co">#&gt;   most ubiquitous: grocery, primary_school, place_of_worship; rarest: vocational_college, shopping_mall, theatre</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="fu">plot</span>(sc, <span class="at">main =</span> <span class="st">&quot;Scalogram of the demo region (orange: Guttman errors)&quot;</span>)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+<p>With <span class="math inline">E</span> errors in <span class="math inline">N</span> settlements and <span class="math inline">M</span> functions the coefficient of
+reproducibility is <span class="math inline">\mathrm{CR} = 1 -
+E/(NM)</span>, here 0.921. Part of it comes from the margins alone: the
+minimum marginal reproducibility <span class="math inline">\mathrm{MMR}
+= \frac{1}{M}\sum_j \max(p_j, 1 - p_j)</span> is 0.859, and the
+coefficient of scalability <span class="math inline">\mathrm{CS} =
+(\mathrm{CR} - \mathrm{MMR})/(1 - \mathrm{MMR})</span> of Menzel (1953)
+is 0.44. This item-based form divides the errors by <span class="math inline">\sum_j \min(n_j, N - n_j)</span>; Menzel divides by
+the smaller of that and the person-based maximum <span class="math inline">\sum_i \min(r_i, M - r_i)</span>, which here is the
+larger one:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>n_j <span class="ot">&lt;-</span> sc<span class="sc">$</span>col_totals</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>r_i <span class="ot">&lt;-</span> sc<span class="sc">$</span>row_totals</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="fu">c</span>(<span class="at">item_based =</span> <span class="fu">sum</span>(<span class="fu">pmin</span>(n_j, <span class="fu">nrow</span>(sc<span class="sc">$</span>matrix) <span class="sc">-</span> n_j)),</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>  <span class="at">person_based =</span> <span class="fu">sum</span>(<span class="fu">pmin</span>(r_i, <span class="fu">ncol</span>(sc<span class="sc">$</span>matrix) <span class="sc">-</span> r_i)))</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="co">#&gt;   item_based person_based </span></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="co">#&gt;          714          856</span></span></code></pre></div>
+<p>A CS of at least 0.6 is often taken as the threshold for a scalable
+set of items. The demo region falls short of it: CR is high because most
+functions are either common or rare, but the planted presence follows a
+gentle logistic curve, so many settlements lack a function that smaller
+places have, or have one that larger places lack. The services form a
+clear gradient rather than a strict cumulative scale.</p>
+</div>
+<div id="centrality-and-function-thresholds" class="section level2">
+<h2>Centrality and function thresholds</h2>
+<p>The location coefficient (Davies 1967; Marshall 1969) shares 100
+points of every function among its outlets, <span class="math inline">C_j = 100 / T_j</span>, so a settlement scores <span class="math inline">c_i = \sum_j t_{ij} C_j</span>. The ubiquity weight
+shares the 100 points among the settlements that have the function
+instead, <span class="math inline">w_j = 100 / n_j</span>, and scores
+presence only.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>lc <span class="ot">&lt;-</span> <span class="fu">centrality_scores</span>(region<span class="sc">$</span>services)</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>ub <span class="ot">&lt;-</span> <span class="fu">centrality_scores</span>(region<span class="sc">$</span>services, <span class="st">&quot;ubiquity&quot;</span>)</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">cbind</span>(lc[, <span class="fu">c</span>(<span class="st">&quot;id&quot;</span>, <span class="st">&quot;n_functions&quot;</span>, <span class="st">&quot;n_outlets&quot;</span>)], <span class="at">location_coefficient =</span> lc<span class="sc">$</span>centrality,</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>           <span class="at">ubiquity =</span> ub<span class="sc">$</span>centrality))</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="co">#&gt;   id n_functions n_outlets location_coefficient ubiquity</span></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="co">#&gt; 1 R1          30      5835           1883.30047 673.8771</span></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="co">#&gt; 2 T1          20       444             96.86903 128.8771</span></span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="co">#&gt; 3 T2          21       722            162.56126 150.5438</span></span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a><span class="co">#&gt; 4 T3          24       550            218.57570 240.5438</span></span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="co">#&gt; 5 T4          19       387             91.61120 139.7104</span></span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a><span class="co">#&gt; 6 T5          21       588            143.27254 186.3771</span></span></code></pre></div>
+<p>The threshold of a function (Berry and Garrison 1958) is estimated
+here as the population at which a settlement offers it with probability
+one half in the logistic regression of presence on <span class="math inline">\log_{10}</span> population. The demo region knows
+the planted values:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>ft <span class="ot">&lt;-</span> <span class="fu">function_thresholds</span>(region<span class="sc">$</span>services, s<span class="sc">$</span>population)</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>ft<span class="sc">$</span>planted <span class="ot">&lt;-</span> region<span class="sc">$</span>functions<span class="sc">$</span>threshold</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="fu">head</span>(ft[<span class="fu">order</span>(ft<span class="sc">$</span>threshold), <span class="fu">c</span>(<span class="st">&quot;function_name&quot;</span>, <span class="st">&quot;ubiquity&quot;</span>, <span class="st">&quot;threshold&quot;</span>, <span class="st">&quot;planted&quot;</span>, <span class="st">&quot;separable&quot;</span>)])</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="co">#&gt;      function_name ubiquity threshold planted separable</span></span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="co">#&gt; 1          grocery      125  229.7180     200     FALSE</span></span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a><span class="co">#&gt; 2   primary_school      124  263.0544     250     FALSE</span></span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a><span class="co">#&gt; 3 place_of_worship      110  312.4978     320     FALSE</span></span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a><span class="co">#&gt; 4             cafe      104  353.2003     400     FALSE</span></span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a><span class="co">#&gt; 5           bakery       82  518.7613     500     FALSE</span></span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a><span class="co">#&gt; 6           barber       75  559.3094     630     FALSE</span></span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a>op <span class="ot">&lt;-</span> <span class="fu">par</span>(<span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">4</span>, <span class="dv">1</span>, <span class="dv">1</span>))</span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a><span class="fu">plot</span>(ft<span class="sc">$</span>planted, ft<span class="sc">$</span>threshold, <span class="at">log =</span> <span class="st">&quot;xy&quot;</span>, <span class="at">pch =</span> <span class="fu">ifelse</span>(ft<span class="sc">$</span>separable, <span class="dv">1</span>, <span class="dv">19</span>),</span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">&quot;Planted threshold&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Estimated threshold&quot;</span>)</span>
+<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a><span class="fu">abline</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="at">lty =</span> <span class="dv">2</span>)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="fu">par</span>(op)</span></code></pre></div>
+<p>Functions present in only a few large settlements are perfectly
+separated by population (open circles): the maximum-likelihood estimate
+does not exist and the threshold is the geometric mean of the largest
+population without and the smallest with the function. 3 functions are
+present in a single settlement and carry a note saying so. Over the 27
+functions with a logistic fit, the median absolute error is 21 %.</p>
+</div>
+<div id="from-scores-to-levels" class="section level2">
+<h2>From scores to levels</h2>
+<p><code>classify_hierarchy()</code> cuts a score into levels, level 1
+being the top tier. Fisher’s (1958) method finds the exact partition
+into <span class="math inline">k</span> classes with the smallest
+within-class sum of squares; head/tail breaks (Jiang 2013) split at the
+mean and keep splitting the head while it holds fewer than 40 % of the
+values. The goodness of variance fit <span class="math inline">\mathrm{GVF} = 1 -
+\mathrm{SDCM}/\mathrm{SDAM}</span> (Jenks 1967) and the weighted kappa
+against the planted tiers compare the choices:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>compare <span class="ot">&lt;-</span> <span class="cf">function</span>(score, method) {</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>  lev <span class="ot">&lt;-</span> <span class="fu">classify_hierarchy</span>(score, method, <span class="at">k =</span> <span class="dv">4</span>)</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">levels =</span> <span class="fu">paste</span>(<span class="fu">table</span>(lev), <span class="at">collapse =</span> <span class="st">&quot; / &quot;</span>), <span class="at">gvf =</span> <span class="fu">round</span>(<span class="fu">attr</span>(lev, <span class="st">&quot;gvf&quot;</span>), <span class="dv">3</span>),</span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a>             <span class="at">kappa =</span> <span class="fu">round</span>(<span class="fu">hierarchy_agreement</span>(lev, s<span class="sc">$</span>true_level)<span class="sc">$</span>kappa, <span class="dv">3</span>))</span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a>}</span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a><span class="fu">rbind</span>(<span class="at">location_fisher =</span> <span class="fu">compare</span>(lc<span class="sc">$</span>centrality, <span class="st">&quot;fisher&quot;</span>),</span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a>      <span class="at">location_headtail =</span> <span class="fu">compare</span>(lc<span class="sc">$</span>centrality, <span class="st">&quot;headtail&quot;</span>),</span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a>      <span class="at">ubiquity_fisher =</span> <span class="fu">compare</span>(ub<span class="sc">$</span>centrality, <span class="st">&quot;fisher&quot;</span>),</span>
+<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a>      <span class="at">ubiquity_headtail =</span> <span class="fu">compare</span>(ub<span class="sc">$</span>centrality, <span class="st">&quot;headtail&quot;</span>))</span>
+<span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a><span class="co">#&gt;                             levels   gvf kappa</span></span>
+<span id="cb9-11"><a href="#cb9-11" tabindex="-1"></a><span class="co">#&gt; location_fisher    1 / 2 / 4 / 162 0.999 0.558</span></span>
+<span id="cb9-12"><a href="#cb9-12" tabindex="-1"></a><span class="co">#&gt; location_headtail     1 / 10 / 158 0.987 0.089</span></span>
+<span id="cb9-13"><a href="#cb9-13" tabindex="-1"></a><span class="co">#&gt; ubiquity_fisher    1 / 6 / 8 / 154 0.973 0.913</span></span>
+<span id="cb9-14"><a href="#cb9-14" tabindex="-1"></a><span class="co">#&gt; ubiquity_headtail 2 / 5 / 15 / 147 0.827 0.886</span></span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>share_r1 <span class="ot">&lt;-</span> region<span class="sc">$</span>services[<span class="st">&quot;R1&quot;</span>, ] <span class="sc">/</span> <span class="fu">colSums</span>(region<span class="sc">$</span>services)</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="fu">range</span>(share_r1)</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="co">#&gt; [1] 0.4285714 1.0000000</span></span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>lc<span class="sc">$</span>centrality[<span class="dv">1</span>] <span class="sc">/</span> <span class="fu">sum</span>(lc<span class="sc">$</span>centrality)</span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a><span class="co">#&gt; [1] 0.6277668</span></span></code></pre></div>
+<p>Location coefficients follow outlet counts. The regional centre holds
+between 43 % and 100 % of the outlets of each function and 63 % of all
+location-coefficient points, so it stands far above the rest and
+Fisher’s method spends its classes on the top. The ubiquity score rests
+on presence and separates the lower tiers; it is used from here on, and
+it is the default of <code>settlement_hierarchy()</code>.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>functional <span class="ot">&lt;-</span> <span class="fu">classify_hierarchy</span>(ub<span class="sc">$</span>centrality, <span class="at">k =</span> <span class="dv">4</span>)</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="fu">attr</span>(functional, <span class="st">&quot;breaks&quot;</span>)</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="co">#&gt; [1]   0.00000  25.10671  68.04377 240.54377 673.87711</span></span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a><span class="fu">table</span>(<span class="at">functional =</span> functional, <span class="at">true =</span> s<span class="sc">$</span>true_level)</span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a><span class="co">#&gt;           true</span></span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a><span class="co">#&gt; functional   1   2   3   4</span></span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a><span class="co">#&gt;          1   1   0   0   0</span></span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a><span class="co">#&gt;          2   0   6   0   0</span></span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a><span class="co">#&gt;          3   0   0   8   0</span></span>
+<span id="cb11-10"><a href="#cb11-10" tabindex="-1"></a><span class="co">#&gt;          4   0   0   4 150</span></span></code></pre></div>
+</div>
+<div id="rank-size-and-primacy" class="section level2">
+<h2>Rank-size and primacy</h2>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>rs <span class="ot">&lt;-</span> <span class="fu">rank_size</span>(<span class="fu">setNames</span>(s<span class="sc">$</span>population, s<span class="sc">$</span>id))</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>rs</span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a><span class="co">#&gt; Rank-size regression of log(rank - 0.5) on log(size), 169 settlements</span></span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a><span class="co">#&gt;   alpha = 0.841 (SE 0.092), R^2 = 0.957; Zipf&#39;s law is alpha = 1</span></span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a><span class="fu">plot</span>(rs)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="fu">primacy</span>(s<span class="sc">$</span>population)</span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a><span class="co">#&gt;    two_city   four_city eleven_city </span></span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a><span class="co">#&gt;    8.257784    3.064889    3.125330</span></span></code></pre></div>
+<p>The rank-size exponent comes from the regression of <span class="math inline">\ln(r - 1/2)</span> on <span class="math inline">\ln
+P</span> with the standard error <span class="math inline">\hat\alpha\sqrt{2/n}</span> of Gabaix and Ibragimov
+(2011). With <span class="math inline">\hat\alpha =</span> 0.84 the
+region is more uneven than Zipf’s (1949) law (<span class="math inline">\alpha = 1</span>), and the regional centre is 8.3
+times as large as the largest town (the two-city primacy index of
+Jefferson 1939).</p>
+</div>
+<div id="spacing" class="section level2">
+<h2>Spacing</h2>
+<p>The Clark-Evans (1954) ratio compares the mean nearest-neighbour
+distance with <span class="math inline">1/(2\sqrt{\rho})</span>, its
+expectation for a random pattern of the same density:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a>ce <span class="ot">&lt;-</span> <span class="fu">clark_evans</span>(s<span class="sc">$</span>x, s<span class="sc">$</span>y)</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">unlist</span>(ce[<span class="fu">c</span>(<span class="st">&quot;r_obs&quot;</span>, <span class="st">&quot;r_exp&quot;</span>, <span class="st">&quot;R&quot;</span>, <span class="st">&quot;z&quot;</span>, <span class="st">&quot;p&quot;</span>)]), <span class="dv">4</span>)</span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a><span class="co">#&gt;     r_obs     r_exp         R         z         p </span></span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a><span class="co">#&gt; 2358.8488 1938.7849    1.2167    5.3884    0.0000</span></span></code></pre></div>
+<p><span class="math inline">R =</span> 1.22 above 1 reflects the
+minimum spacing of the villages. Centres of a higher order lie further
+apart; under the marketing principle the spacing grows by <span class="math inline">\sqrt 3 \approx 1.73</span> from one level to the
+next higher one. The column <code>ratio</code> divides the spacing of
+the centres down to the level above by the spacing down to this
+level:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a>sp_true <span class="ot">&lt;-</span> <span class="fu">attr</span>(<span class="fu">nearest_higher</span>(s<span class="sc">$</span>x, s<span class="sc">$</span>y, s<span class="sc">$</span>true_level, s<span class="sc">$</span>id), <span class="st">&quot;spacing&quot;</span>)</span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a>sp_true<span class="sc">$</span>ratio <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="cn">NA</span>, sp_true<span class="sc">$</span>spacing[<span class="sc">-</span><span class="fu">nrow</span>(sp_true)] <span class="sc">/</span> sp_true<span class="sc">$</span>spacing[<span class="sc">-</span><span class="dv">1</span>])</span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a>sp_true</span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a><span class="co">#&gt;   level   n   spacing    ratio</span></span>
+<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a><span class="co">#&gt; 1     1   1        NA       NA</span></span>
+<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a><span class="co">#&gt; 2     2   7 17290.738       NA</span></span>
+<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a><span class="co">#&gt; 3     3  19  9554.554 1.809686</span></span>
+<span id="cb15-8"><a href="#cb15-8" tabindex="-1"></a><span class="co">#&gt; 4     4 169  2358.849 4.050516</span></span>
+<span id="cb15-9"><a href="#cb15-9" tabindex="-1"></a>nh <span class="ot">&lt;-</span> <span class="fu">nearest_higher</span>(s<span class="sc">$</span>x, s<span class="sc">$</span>y, functional, s<span class="sc">$</span>id)</span>
+<span id="cb15-10"><a href="#cb15-10" tabindex="-1"></a><span class="fu">attr</span>(nh, <span class="st">&quot;spacing&quot;</span>)</span>
+<span id="cb15-11"><a href="#cb15-11" tabindex="-1"></a><span class="co">#&gt;   level   n   spacing</span></span>
+<span id="cb15-12"><a href="#cb15-12" tabindex="-1"></a><span class="co">#&gt; 1     1   1        NA</span></span>
+<span id="cb15-13"><a href="#cb15-13" tabindex="-1"></a><span class="co">#&gt; 2     2   7 17290.738</span></span>
+<span id="cb15-14"><a href="#cb15-14" tabindex="-1"></a><span class="co">#&gt; 3     3  15  9914.885</span></span>
+<span id="cb15-15"><a href="#cb15-15" tabindex="-1"></a><span class="co">#&gt; 4     4 169  2358.849</span></span>
+<span id="cb15-16"><a href="#cb15-16" tabindex="-1"></a><span class="fu">head</span>(nh[<span class="fu">order</span>(nh<span class="sc">$</span>level), ], <span class="dv">8</span>)</span>
+<span id="cb15-17"><a href="#cb15-17" tabindex="-1"></a><span class="co">#&gt;    id level nearest_higher higher_level distance</span></span>
+<span id="cb15-18"><a href="#cb15-18" tabindex="-1"></a><span class="co">#&gt; 1  R1     1           &lt;NA&gt;           NA       NA</span></span>
+<span id="cb15-19"><a href="#cb15-19" tabindex="-1"></a><span class="co">#&gt; 2  T1     2             R1            1 17626.42</span></span>
+<span id="cb15-20"><a href="#cb15-20" tabindex="-1"></a><span class="co">#&gt; 3  T2     2             R1            1 18438.68</span></span>
+<span id="cb15-21"><a href="#cb15-21" tabindex="-1"></a><span class="co">#&gt; 4  T3     2             R1            1 18551.59</span></span>
+<span id="cb15-22"><a href="#cb15-22" tabindex="-1"></a><span class="co">#&gt; 5  T4     2             R1            1 17043.98</span></span>
+<span id="cb15-23"><a href="#cb15-23" tabindex="-1"></a><span class="co">#&gt; 6  T5     2             R1            1 17117.45</span></span>
+<span id="cb15-24"><a href="#cb15-24" tabindex="-1"></a><span class="co">#&gt; 7  T6     2             R1            1 17554.55</span></span>
+<span id="cb15-25"><a href="#cb15-25" tabindex="-1"></a><span class="co">#&gt; 8 M01     3             R1            1 10267.80</span></span></code></pre></div>
+<p>Among the regional centre and the towns the mean nearest-neighbour
+distance is 17.3 km; with the market villages added it falls to 9.6 km,
+a ratio of 1.81. The villages, scattered at random, do not follow the
+lattice.</p>
+</div>
+<div id="flows-and-nodal-regions" class="section level2">
+<h2>Flows and nodal regions</h2>
+<p>The flows table has one row per origin, destination and sector.
+<code>flow_matrix()</code> turns it into an origin-destination matrix
+<code>od</code>; flows within a settlement stay on the diagonal.</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a><span class="fu">head</span>(region<span class="sc">$</span>flows)</span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a><span class="co">#&gt;   origin destination    sector weight</span></span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a><span class="co">#&gt; 1     R1          R1 education  48480</span></span>
+<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a><span class="co">#&gt; 2     T1          R1 education   2934</span></span>
+<span id="cb16-5"><a href="#cb16-5" tabindex="-1"></a><span class="co">#&gt; 3     T1          T2 education    569</span></span>
+<span id="cb16-6"><a href="#cb16-6" tabindex="-1"></a><span class="co">#&gt; 4     T1          T4 education    152</span></span>
+<span id="cb16-7"><a href="#cb16-7" tabindex="-1"></a><span class="co">#&gt; 5     T2          T2 education   5786</span></span>
+<span id="cb16-8"><a href="#cb16-8" tabindex="-1"></a><span class="co">#&gt; 6     T2          R1 education     85</span></span>
+<span id="cb16-9"><a href="#cb16-9" tabindex="-1"></a>od <span class="ot">&lt;-</span> <span class="fu">flow_matrix</span>(region<span class="sc">$</span>flows, <span class="at">ids =</span> s<span class="sc">$</span>id)</span>
+<span id="cb16-10"><a href="#cb16-10" tabindex="-1"></a><span class="fu">c</span>(<span class="at">settlements =</span> <span class="fu">nrow</span>(od), <span class="at">total =</span> <span class="fu">sum</span>(od), <span class="at">within =</span> <span class="fu">sum</span>(<span class="fu">diag</span>(od)))</span>
+<span id="cb16-11"><a href="#cb16-11" tabindex="-1"></a><span class="co">#&gt; settlements       total      within </span></span>
+<span id="cb16-12"><a href="#cb16-12" tabindex="-1"></a><span class="co">#&gt;         169      594423      434062</span></span></code></pre></div>
+<p>Nystuen and Dacey (1961) link every settlement to the destination of
+its largest outflow when that destination is larger (here: receives more
+flow from other settlements); settlements whose largest flow goes to a
+smaller place are terminal centres.</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a>nod <span class="ot">&lt;-</span> <span class="fu">dominant_flows</span>(od)</span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a>nod</span>
+<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a><span class="co">#&gt; Nodal regions (dominant flows): 169 settlements, 1 terminal centre, depth up to 3</span></span>
+<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a><span class="co">#&gt;   region sizes: R1 (169)  </span></span>
+<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a><span class="co">#&gt;     id parent target  flow     share   size terminal region depth</span></span>
+<span id="cb17-6"><a href="#cb17-6" tabindex="-1"></a><span class="co">#&gt; 1   R1   &lt;NA&gt;   &lt;NA&gt;     0        NA 108092     TRUE     R1     1</span></span>
+<span id="cb17-7"><a href="#cb17-7" tabindex="-1"></a><span class="co">#&gt; 2   T1     R1     R1  8122 0.7905392    702    FALSE     R1     2</span></span>
+<span id="cb17-8"><a href="#cb17-8" tabindex="-1"></a><span class="co">#&gt; 3   T2     R1     R1   817 1.0000000  15626    FALSE     R1     2</span></span>
+<span id="cb17-9"><a href="#cb17-9" tabindex="-1"></a><span class="co">#&gt; 4   T3     R1     R1   908 1.0000000  11309    FALSE     R1     2</span></span>
+<span id="cb17-10"><a href="#cb17-10" tabindex="-1"></a><span class="co">#&gt; 5   T4     R1     R1  4660 0.8391860   5926    FALSE     R1     2</span></span>
+<span id="cb17-11"><a href="#cb17-11" tabindex="-1"></a><span class="co">#&gt; 6   T5     R1     R1 11170 0.8476248   3744    FALSE     R1     2</span></span>
+<span id="cb17-12"><a href="#cb17-12" tabindex="-1"></a><span class="co">#&gt; 7   T6     R1     R1  5890 0.7909225   3861    FALSE     R1     2</span></span>
+<span id="cb17-13"><a href="#cb17-13" tabindex="-1"></a><span class="co">#&gt; 8  M01     R1     R1  2433 0.8566901    244    FALSE     R1     2</span></span>
+<span id="cb17-14"><a href="#cb17-14" tabindex="-1"></a><span class="co">#&gt; 9  M02     R1     R1  2020 0.8155026     26    FALSE     R1     2</span></span>
+<span id="cb17-15"><a href="#cb17-15" tabindex="-1"></a><span class="co">#&gt; 10 M03     R1     R1  4142 0.8522634    446    FALSE     R1     2</span></span>
+<span id="cb17-16"><a href="#cb17-16" tabindex="-1"></a><span class="co">#&gt;   ... 159 more rows</span></span>
+<span id="cb17-17"><a href="#cb17-17" tabindex="-1"></a><span class="fu">table</span>(<span class="at">depth =</span> nod<span class="sc">$</span>depth, <span class="at">true =</span> s<span class="sc">$</span>true_level)</span>
+<span id="cb17-18"><a href="#cb17-18" tabindex="-1"></a><span class="co">#&gt;      true</span></span>
+<span id="cb17-19"><a href="#cb17-19" tabindex="-1"></a><span class="co">#&gt; depth   1   2   3   4</span></span>
+<span id="cb17-20"><a href="#cb17-20" tabindex="-1"></a><span class="co">#&gt;     1   1   0   0   0</span></span>
+<span id="cb17-21"><a href="#cb17-21" tabindex="-1"></a><span class="co">#&gt;     2   0   6  12 122</span></span>
+<span id="cb17-22"><a href="#cb17-22" tabindex="-1"></a><span class="co">#&gt;     3   0   0   0  28</span></span>
+<span id="cb17-23"><a href="#cb17-23" tabindex="-1"></a><span class="fu">table</span>(<span class="at">largest_flow_of_towns_to =</span> nod<span class="sc">$</span>target[s<span class="sc">$</span>true_level <span class="sc">==</span> <span class="dv">2</span>])</span>
+<span id="cb17-24"><a href="#cb17-24" tabindex="-1"></a><span class="co">#&gt; largest_flow_of_towns_to</span></span>
+<span id="cb17-25"><a href="#cb17-25" tabindex="-1"></a><span class="co">#&gt; R1 </span></span>
+<span id="cb17-26"><a href="#cb17-26" tabindex="-1"></a><span class="co">#&gt;  6</span></span></code></pre></div>
+<p>Every town sends its largest outflow to the regional centre, so the
+region forms a single nodal region with 1 terminal centre; the
+settlements at depth 2 are its sub-centres and the places that depend on
+the regional centre directly, and those at depth 3 depend on a
+sub-centre.</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">match</span>(nod<span class="sc">$</span>parent, s<span class="sc">$</span>id)</span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a>has <span class="ot">&lt;-</span> <span class="sc">!</span><span class="fu">is.na</span>(p)</span>
+<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a>op <span class="ot">&lt;-</span> <span class="fu">par</span>(<span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">4</span>, <span class="dv">1</span>, <span class="dv">1</span>))</span>
+<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a><span class="fu">plot</span>(s<span class="sc">$</span>x <span class="sc">/</span> <span class="dv">1000</span>, s<span class="sc">$</span>y <span class="sc">/</span> <span class="dv">1000</span>, <span class="at">asp =</span> <span class="dv">1</span>, <span class="at">type =</span> <span class="st">&quot;n&quot;</span>, <span class="at">xlab =</span> <span class="st">&quot;x (km)&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;y (km)&quot;</span>)</span>
+<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a><span class="fu">segments</span>(s<span class="sc">$</span>x[has] <span class="sc">/</span> <span class="dv">1000</span>, s<span class="sc">$</span>y[has] <span class="sc">/</span> <span class="dv">1000</span>, s<span class="sc">$</span>x[p[has]] <span class="sc">/</span> <span class="dv">1000</span>, s<span class="sc">$</span>y[p[has]] <span class="sc">/</span> <span class="dv">1000</span>,</span>
+<span id="cb18-6"><a href="#cb18-6" tabindex="-1"></a>         <span class="at">col =</span> grDevices<span class="sc">::</span><span class="fu">adjustcolor</span>(<span class="st">&quot;grey20&quot;</span>, <span class="fl">0.5</span>), <span class="at">lwd =</span> <span class="fl">0.5</span> <span class="sc">+</span> <span class="dv">2</span> <span class="sc">*</span> nod<span class="sc">$</span>share[has])</span>
+<span id="cb18-7"><a href="#cb18-7" tabindex="-1"></a><span class="fu">points</span>(s<span class="sc">$</span>x <span class="sc">/</span> <span class="dv">1000</span>, s<span class="sc">$</span>y <span class="sc">/</span> <span class="dv">1000</span>, <span class="at">pch =</span> <span class="dv">19</span>, <span class="at">col =</span> tier_col[s<span class="sc">$</span>true_level],</span>
+<span id="cb18-8"><a href="#cb18-8" tabindex="-1"></a>       <span class="at">cex =</span> tier_cex[s<span class="sc">$</span>true_level])</span>
+<span id="cb18-9"><a href="#cb18-9" tabindex="-1"></a><span class="fu">legend</span>(<span class="st">&quot;topleft&quot;</span>, <span class="at">legend =</span> tiers, <span class="at">col =</span> tier_col, <span class="at">pch =</span> <span class="dv">19</span>, <span class="at">pt.cex =</span> <span class="fu">c</span>(<span class="fl">1.6</span>, <span class="fl">1.3</span>, <span class="dv">1</span>, <span class="fl">0.6</span>),</span>
+<span id="cb18-10"><a href="#cb18-10" tabindex="-1"></a>       <span class="at">bty =</span> <span class="st">&quot;n&quot;</span>, <span class="at">cex =</span> <span class="fl">0.85</span>)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a><span class="fu">par</span>(op)</span></code></pre></div>
+</div>
+<div id="flow-centrality-and-the-flow-system" class="section level2">
+<h2>Flow centrality and the flow system</h2>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a>fc <span class="ot">&lt;-</span> <span class="fu">flow_centrality</span>(od)</span>
+<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a><span class="fu">head</span>(fc[<span class="fu">order</span>(<span class="sc">-</span>fc<span class="sc">$</span>pagerank), <span class="fu">c</span>(<span class="st">&quot;id&quot;</span>, <span class="st">&quot;in_degree&quot;</span>, <span class="st">&quot;in_strength&quot;</span>, <span class="st">&quot;opsahl_in&quot;</span>, <span class="st">&quot;pagerank&quot;</span>,</span>
+<span id="cb20-3"><a href="#cb20-3" tabindex="-1"></a>                                <span class="st">&quot;authority&quot;</span>, <span class="st">&quot;dominance&quot;</span>)], <span class="dv">8</span>)</span>
+<span id="cb20-4"><a href="#cb20-4" tabindex="-1"></a><span class="co">#&gt;     id in_degree in_strength opsahl_in   pagerank   authority  dominance</span></span>
+<span id="cb20-5"><a href="#cb20-5" tabindex="-1"></a><span class="co">#&gt; 1   R1       168      108092 4261.3913 0.36786329 1.000000000 113.915154</span></span>
+<span id="cb20-6"><a href="#cb20-6" tabindex="-1"></a><span class="co">#&gt; 3   T2       106       15626 1286.9949 0.05081080 0.054688863  16.467807</span></span>
+<span id="cb20-7"><a href="#cb20-7" tabindex="-1"></a><span class="co">#&gt; 4   T3       163       11309 1357.7065 0.04005203 0.053980783  11.918241</span></span>
+<span id="cb20-8"><a href="#cb20-8" tabindex="-1"></a><span class="co">#&gt; 7   T6        58        3861  473.2209 0.02071230 0.007172572   4.069001</span></span>
+<span id="cb20-9"><a href="#cb20-9" tabindex="-1"></a><span class="co">#&gt; 5   T4        70        5926  644.0652 0.02021510 0.043569848   6.245247</span></span>
+<span id="cb20-10"><a href="#cb20-10" tabindex="-1"></a><span class="co">#&gt; 6   T5        51        3744  436.9714 0.01397393 0.011963102   3.945698</span></span>
+<span id="cb20-11"><a href="#cb20-11" tabindex="-1"></a><span class="co">#&gt; 13 M06        91        4306  625.9760 0.01368895 0.058599546   4.537974</span></span>
+<span id="cb20-12"><a href="#cb20-12" tabindex="-1"></a><span class="co">#&gt; 18 M11        30        1731  227.8815 0.01057936 0.015360222   1.824253</span></span>
+<span id="cb20-13"><a href="#cb20-13" tabindex="-1"></a>fs <span class="ot">&lt;-</span> <span class="fu">flow_system</span>(od)</span>
+<span id="cb20-14"><a href="#cb20-14" tabindex="-1"></a><span class="fu">str</span>(fs)</span>
+<span id="cb20-15"><a href="#cb20-15" tabindex="-1"></a><span class="co">#&gt; List of 8</span></span>
+<span id="cb20-16"><a href="#cb20-16" tabindex="-1"></a><span class="co">#&gt;  $ n                        : int 169</span></span>
+<span id="cb20-17"><a href="#cb20-17" tabindex="-1"></a><span class="co">#&gt;  $ total_flow               : num 160361</span></span>
+<span id="cb20-18"><a href="#cb20-18" tabindex="-1"></a><span class="co">#&gt;  $ links                    : int 891</span></span>
+<span id="cb20-19"><a href="#cb20-19" tabindex="-1"></a><span class="co">#&gt;  $ density                  : num 0.0314</span></span>
+<span id="cb20-20"><a href="#cb20-20" tabindex="-1"></a><span class="co">#&gt;  $ reciprocity              : num 0.00564</span></span>
+<span id="cb20-21"><a href="#cb20-21" tabindex="-1"></a><span class="co">#&gt;  $ entropy                  : num 0.522</span></span>
+<span id="cb20-22"><a href="#cb20-22" tabindex="-1"></a><span class="co">#&gt;  $ functional_polycentricity: num 0.889</span></span>
+<span id="cb20-23"><a href="#cb20-23" tabindex="-1"></a><span class="co">#&gt;  $ top_share                : num 0.674</span></span></code></pre></div>
+<p>PageRank (Brin and Page 1998) follows flows with probability 0.85 and
+jumps to a random settlement otherwise; authorities (Kleinberg 1999)
+receive flow from strong hubs; the Opsahl et al. (2010) degree rewards
+both many origins and large flows; and the dominance index <span class="math inline">s^{in}_i / \bar s^{in}</span> of Limtanakool et
+al. (2007) is above 1 for places that attract more than the average.</p>
+<p>The functional polycentricity <span class="math inline">1 -
+\sigma(s)/\sigma(\max s, 0)</span> of the in-strengths <span class="math inline">s</span> (after Green 2007 and Burger and Meijers
+2012) is 0.889 for the whole system, which looks polycentric, but over
+many settlements the index is not monotone in concentration: when one
+settlement receives everything it is <span class="math inline">1 -
+\sqrt{2/n}</span>, 0.891 for <span class="math inline">n = 169</span>,
+higher than the demo region’s value, and among ten settlements one
+receiver gives 0.553 while five equal receivers give 0.255. It is
+meaningful among the main centres, where it measures how evenly they
+share the flows they receive from the whole region:</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" tabindex="-1"></a>top <span class="ot">&lt;-</span> s<span class="sc">$</span>true_level <span class="sc">&lt;=</span> <span class="dv">2</span></span>
+<span id="cb21-2"><a href="#cb21-2" tabindex="-1"></a>s_top <span class="ot">&lt;-</span> fc<span class="sc">$</span>in_strength[top]</span>
+<span id="cb21-3"><a href="#cb21-3" tabindex="-1"></a><span class="fu">c</span>(<span class="at">functional_polycentricity =</span> <span class="dv">1</span> <span class="sc">-</span> <span class="fu">sd</span>(s_top) <span class="sc">/</span> <span class="fu">sd</span>(<span class="fu">c</span>(<span class="fu">max</span>(s_top), <span class="dv">0</span>)),</span>
+<span id="cb21-4"><a href="#cb21-4" tabindex="-1"></a>  <span class="at">top_share =</span> <span class="fu">max</span>(s_top) <span class="sc">/</span> <span class="fu">sum</span>(s_top))</span>
+<span id="cb21-5"><a href="#cb21-5" tabindex="-1"></a><span class="co">#&gt; functional_polycentricity                 top_share </span></span>
+<span id="cb21-6"><a href="#cb21-6" tabindex="-1"></a><span class="co">#&gt;                 0.4950343                 0.7241860</span></span></code></pre></div>
+<p>The regional centre receives 72 % of the flow into the seven main
+centres, and their polycentricity is 0.495.
+<code>settlement_hierarchy()</code> reports this measure for the centres
+of its levels 1 and 2.</p>
+</div>
+<div id="sector-providers-and-the-integrated-degree" class="section level2">
+<h2>Sector providers and the integrated degree</h2>
+<p>A settlement provides a sector when people from at least one other
+settlement travel to it for that sector.</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a>sec <span class="ot">&lt;-</span> <span class="fu">sector_scores</span>(region<span class="sc">$</span>flows, <span class="at">ids =</span> s<span class="sc">$</span>id)</span>
+<span id="cb22-2"><a href="#cb22-2" tabindex="-1"></a>sec</span>
+<span id="cb22-3"><a href="#cb22-3" tabindex="-1"></a><span class="co">#&gt; Sector scores: 169 settlements x 4 sectors; provider = at least 1 origin</span></span>
+<span id="cb22-4"><a href="#cb22-4" tabindex="-1"></a><span class="co">#&gt;   providers: administration 10, education 6, health 4, trade 22 </span></span>
+<span id="cb22-5"><a href="#cb22-5" tabindex="-1"></a><span class="co">#&gt;   served from other settlements: administration 11,027; education 31,857; health 58,972; trade 58,505</span></span>
+<span id="cb22-6"><a href="#cb22-6" tabindex="-1"></a><span class="fu">sapply</span>(<span class="fu">split</span>(<span class="fu">as.data.frame</span>(sec<span class="sc">$</span>provider), s<span class="sc">$</span>true_level), colSums)</span>
+<span id="cb22-7"><a href="#cb22-7" tabindex="-1"></a><span class="co">#&gt;                1 2 3 4</span></span>
+<span id="cb22-8"><a href="#cb22-8" tabindex="-1"></a><span class="co">#&gt; administration 1 6 3 0</span></span>
+<span id="cb22-9"><a href="#cb22-9" tabindex="-1"></a><span class="co">#&gt; education      1 4 1 0</span></span>
+<span id="cb22-10"><a href="#cb22-10" tabindex="-1"></a><span class="co">#&gt; health         1 2 1 0</span></span>
+<span id="cb22-11"><a href="#cb22-11" tabindex="-1"></a><span class="co">#&gt; trade          1 6 8 7</span></span></code></pre></div>
+<p>The integrated degree turns every sector’s served flows into
+percentiles among its providers (non-providers 0), averages them with
+equal weights and classifies the result. The participation coefficient
+<span class="math inline">P_i = \frac{M}{M-1}\left[1 - \sum_s
+(k_{is}/o_i)^2\right]</span> of Battiston et al. (2014) shows whether a
+settlement draws origins in all sectors or in one only.</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" tabindex="-1"></a>ig <span class="ot">&lt;-</span> <span class="fu">integrated_degree</span>(sec)</span>
+<span id="cb23-2"><a href="#cb23-2" tabindex="-1"></a>ig</span>
+<span id="cb23-3"><a href="#cb23-3" tabindex="-1"></a><span class="co">#&gt; Integrated degree of 169 settlements over 4 sectors (percentile normalisation)</span></span>
+<span id="cb23-4"><a href="#cb23-4" tabindex="-1"></a><span class="co">#&gt;   weights: administration 0.250, education 0.250, health 0.250, trade 0.250 </span></span>
+<span id="cb23-5"><a href="#cb23-5" tabindex="-1"></a><span class="co">#&gt;   settlements per level: 1: 2, 2: 4, 3: 11, 4: 152 </span></span>
+<span id="cb23-6"><a href="#cb23-6" tabindex="-1"></a><span class="co">#&gt;   goodness of variance fit = 0.965</span></span>
+<span id="cb23-7"><a href="#cb23-7" tabindex="-1"></a><span class="fu">table</span>(<span class="at">integrated =</span> ig<span class="sc">$</span>table<span class="sc">$</span>level, <span class="at">true =</span> s<span class="sc">$</span>true_level)</span>
+<span id="cb23-8"><a href="#cb23-8" tabindex="-1"></a><span class="co">#&gt;           true</span></span>
+<span id="cb23-9"><a href="#cb23-9" tabindex="-1"></a><span class="co">#&gt; integrated   1   2   3   4</span></span>
+<span id="cb23-10"><a href="#cb23-10" tabindex="-1"></a><span class="co">#&gt;          1   1   1   0   0</span></span>
+<span id="cb23-11"><a href="#cb23-11" tabindex="-1"></a><span class="co">#&gt;          2   0   4   0   0</span></span>
+<span id="cb23-12"><a href="#cb23-12" tabindex="-1"></a><span class="co">#&gt;          3   0   1   6   4</span></span>
+<span id="cb23-13"><a href="#cb23-13" tabindex="-1"></a><span class="co">#&gt;          4   0   0   6 146</span></span>
+<span id="cb23-14"><a href="#cb23-14" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">tapply</span>(ig<span class="sc">$</span>table<span class="sc">$</span>participation, s<span class="sc">$</span>true_level, mean, <span class="at">na.rm =</span> <span class="cn">TRUE</span>), <span class="dv">2</span>)</span>
+<span id="cb23-15"><a href="#cb23-15" tabindex="-1"></a><span class="co">#&gt;    1    2    3    4 </span></span>
+<span id="cb23-16"><a href="#cb23-16" tabindex="-1"></a><span class="co">#&gt; 1.00 0.81 0.21 0.00</span></span></code></pre></div>
+</div>
+<div id="agreement-with-the-planted-tiers" class="section level2">
+<h2>Agreement with the planted tiers</h2>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" tabindex="-1"></a>agree <span class="ot">&lt;-</span> <span class="cf">function</span>(a, b) <span class="fu">unlist</span>(<span class="fu">hierarchy_agreement</span>(a, b)[<span class="fu">c</span>(<span class="st">&quot;agreement&quot;</span>, <span class="st">&quot;kappa&quot;</span>, <span class="st">&quot;spearman&quot;</span>)])</span>
+<span id="cb24-2"><a href="#cb24-2" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">rbind</span>(<span class="at">functional_vs_true =</span> <span class="fu">agree</span>(functional, s<span class="sc">$</span>true_level),</span>
+<span id="cb24-3"><a href="#cb24-3" tabindex="-1"></a>            <span class="at">integrated_vs_true =</span> <span class="fu">agree</span>(ig<span class="sc">$</span>table<span class="sc">$</span>level, s<span class="sc">$</span>true_level),</span>
+<span id="cb24-4"><a href="#cb24-4" tabindex="-1"></a>            <span class="at">functional_vs_integrated =</span> <span class="fu">agree</span>(functional, ig<span class="sc">$</span>table<span class="sc">$</span>level)), <span class="dv">3</span>)</span>
+<span id="cb24-5"><a href="#cb24-5" tabindex="-1"></a><span class="co">#&gt;                          agreement kappa spearman</span></span>
+<span id="cb24-6"><a href="#cb24-6" tabindex="-1"></a><span class="co">#&gt; functional_vs_true           0.976 0.913    0.888</span></span>
+<span id="cb24-7"><a href="#cb24-7" tabindex="-1"></a><span class="co">#&gt; integrated_vs_true           0.929 0.748    0.715</span></span>
+<span id="cb24-8"><a href="#cb24-8" tabindex="-1"></a><span class="co">#&gt; functional_vs_integrated     0.953 0.820    0.810</span></span></code></pre></div>
+<p>Cohen’s (1968) weighted kappa uses the disagreement weights <span class="math inline">|l_a - l_b|/(l_K - l_1)</span>: a town classified as
+a market village costs less than a town classified as a village.</p>
+</div>
+<div id="market-areas" class="section level2">
+<h2>Market areas</h2>
+<p>The Huff (1964) model gives the probability that people at a place
+use each centre, <span class="math inline">P_{ij} \propto A_j^{\alpha}
+d_{ij}^{-\beta}</span> (Huff used <span class="math inline">\alpha =
+1</span>; the exponent is a later generalisation). With the centrality
+of the seven main centres as attractiveness, a 1 km grid shows their
+market areas:</p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" tabindex="-1"></a>centres <span class="ot">&lt;-</span> s[top, ]</span>
+<span id="cb25-2"><a href="#cb25-2" tabindex="-1"></a>grid <span class="ot">&lt;-</span> <span class="fu">expand.grid</span>(<span class="at">x =</span> <span class="fu">seq</span>(<span class="sc">-</span><span class="dv">32</span>, <span class="dv">32</span>, <span class="at">by =</span> <span class="dv">1</span>) <span class="sc">*</span> <span class="dv">1000</span>, <span class="at">y =</span> <span class="fu">seq</span>(<span class="sc">-</span><span class="dv">32</span>, <span class="dv">32</span>, <span class="at">by =</span> <span class="dv">1</span>) <span class="sc">*</span> <span class="dv">1000</span>)</span>
+<span id="cb25-3"><a href="#cb25-3" tabindex="-1"></a>h <span class="ot">&lt;-</span> <span class="fu">huff</span>(grid, centres, <span class="at">attractiveness =</span> ub<span class="sc">$</span>centrality[top], <span class="at">alpha =</span> <span class="dv">1</span>, <span class="at">beta =</span> <span class="dv">2</span>)</span>
+<span id="cb25-4"><a href="#cb25-4" tabindex="-1"></a>h</span>
+<span id="cb25-5"><a href="#cb25-5" tabindex="-1"></a><span class="co">#&gt; Huff model: 4225 demand points, 7 centres (alpha = 1, beta = 2)</span></span>
+<span id="cb25-6"><a href="#cb25-6" tabindex="-1"></a><span class="co">#&gt;   expected patronage: R1 1405.6, T3 640.3, T5 537.2, T2 450.8, T1 404.1, T4 399.5, T6 387.4</span></span>
+<span id="cb25-7"><a href="#cb25-7" tabindex="-1"></a>area_col <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;#FCA5A5&quot;</span>, <span class="st">&quot;#93C5FD&quot;</span>, <span class="st">&quot;#86EFAC&quot;</span>, <span class="st">&quot;#FDE68A&quot;</span>, <span class="st">&quot;#C4B5FD&quot;</span>, <span class="st">&quot;#F9A8D4&quot;</span>, <span class="st">&quot;#A5F3FC&quot;</span>)</span>
+<span id="cb25-8"><a href="#cb25-8" tabindex="-1"></a>z <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">match</span>(h<span class="sc">$</span>dominant<span class="sc">$</span>centre, centres<span class="sc">$</span>id), <span class="dv">65</span>, <span class="dv">65</span>)</span>
+<span id="cb25-9"><a href="#cb25-9" tabindex="-1"></a>op <span class="ot">&lt;-</span> <span class="fu">par</span>(<span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">4</span>, <span class="dv">1</span>, <span class="dv">1</span>))</span>
+<span id="cb25-10"><a href="#cb25-10" tabindex="-1"></a><span class="fu">image</span>(<span class="fu">seq</span>(<span class="sc">-</span><span class="dv">32</span>, <span class="dv">32</span>), <span class="fu">seq</span>(<span class="sc">-</span><span class="dv">32</span>, <span class="dv">32</span>), z, <span class="at">col =</span> area_col, <span class="at">asp =</span> <span class="dv">1</span>, <span class="at">xlab =</span> <span class="st">&quot;x (km)&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;y (km)&quot;</span>)</span>
+<span id="cb25-11"><a href="#cb25-11" tabindex="-1"></a><span class="fu">contour</span>(<span class="fu">seq</span>(<span class="sc">-</span><span class="dv">32</span>, <span class="dv">32</span>), <span class="fu">seq</span>(<span class="sc">-</span><span class="dv">32</span>, <span class="dv">32</span>), <span class="fu">matrix</span>(h<span class="sc">$</span>dominant<span class="sc">$</span>probability, <span class="dv">65</span>, <span class="dv">65</span>), <span class="at">add =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb25-12"><a href="#cb25-12" tabindex="-1"></a>        <span class="at">levels =</span> <span class="fu">c</span>(<span class="fl">0.5</span>, <span class="fl">0.75</span>), <span class="at">col =</span> <span class="st">&quot;grey30&quot;</span>, <span class="at">labcex =</span> <span class="fl">0.6</span>)</span>
+<span id="cb25-13"><a href="#cb25-13" tabindex="-1"></a><span class="fu">points</span>(s<span class="sc">$</span>x <span class="sc">/</span> <span class="dv">1000</span>, s<span class="sc">$</span>y <span class="sc">/</span> <span class="dv">1000</span>, <span class="at">pch =</span> <span class="dv">19</span>, <span class="at">cex =</span> tier_cex[s<span class="sc">$</span>true_level],</span>
+<span id="cb25-14"><a href="#cb25-14" tabindex="-1"></a>       <span class="at">col =</span> tier_col[s<span class="sc">$</span>true_level])</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAfgAAAGTCAIAAABLeZexAAAACXBIWXMAAAsSAAALEgHS3X78AAAgAElEQVR4nO3db2wb550n8B83BdLYWdmpYqcOJacJRNWRpayPbrwWecZuEbQoldQnQ7HidYH60BeSmxcRb7du2sI2cHHQNm13K+VFagrYHLxAXceuYZ2TlQ4pgt4hK9nVIkK2ttU9kkiaUIyvsZVYutpOgOZ4Lx5pPJoZDuff88wzz3w/ELoSRc6MuM53fvw9zzyTqNVqBAAA6vqzsA8AAAD4QtADACgOQQ8AoDgEPQCA4hD0AACKQ9ADACgOQQ8AoDgEPQCA4hD0AACKQ9ADACgOQQ8AoDgEPQCA4hD0AACK+1TYB+BCIpEI+xCs/ennP7f5beKLVWFHAiLVfp0M+xBAhE997WthH4I152sPRynoyc0fJtInx4+HfQgAwIucseOq8EXrBgBAcQh6AADFIegBABQXsR49gDwMw+z8xmZ/1HM7py279e3xj8M+BPACFT0AgOL4B315JJswG5zgvmMAACDiH/TlkX35zvGa0Tj1ZEfKnPcNAADEP+hLs1MDvTnTw7neganZEud9AwAA8R+MTXVkRscmCjlD1k+MjWY6DnDed1hwKSy4Jc9wqz3DcWJsNip4B33b0OT4oMUlXAPjtaE2zvsGAAASMr0yV6jVCvx3AwAAliSdRy/t+mUAAJEjbnpldqQ8Meh0eqVpmk5NznWFAADkx7uiX5peOZmjicFEz+jAeK2QI6LySDY7kppEmz6e5k+/eKVC1Propr57lh858s6/ENEX7vtprjnUYxMkKqOv9uz/CgzVyoN30N+aXpnrHch0HFiafdPW3jk1ViJC0MdE7+Dr7Juxwo7qxBV6dFP+nvnhF+fpG81ERH+4UfnCpm+lVyXvCWZ3zxSuHx5cHcy2AKJP4PTKXGFSm2RZLl5Ud3olMFq4E9FYYYfuN6tbDYF+mYhuVmfePUUb87lVtPLE4Ha/zxSuE7IeQEfQ9MrBpZYNEVF5JJvKd47XCijnFaNPdnKV0Ruad29ZlSSaevEm0Sr9a+tt0ybHDw+uljDljxSLh9rbwz4KiKlEhAY5EwlJj9Zwh6kYXjDF4thpsr9ZGZ5ZlaErlfSmvi1Ef6icnrleoXUZujK1YVN+S+MdpdNp9qNUaW6zeuWRYpF9o2W9Gj16e8r06G/buzfsQ7DgKg8ljU5LCHoJuYv4W25UaVWywSN2O02n01KlvJkh948Ui7fnu8I6GBlEN/cVCHpJ59GD/LxGPGPOdKcpr+3U3wGIFvOUh3Ah6ME1SRI2inEPEAoEPbjTO/i6VKmqxb1URwUgFQQ9OCVz7TxW2CHz4QGEC0EPjshfMstW2sdhXg1EBYIeGohWpYzSHsAMQQ925CmQnbMp7SW8kApAAP6rV0JkRTHlNVppr9GWRgjpiGT08fCFsA8BREDQg7VIpzxjyHpWy6Oi17CUR9bHgaTXmlrClbHCBJjyoXdLwmrZP3fHA4L36MHHwxdCvJIrKtfKKnBlLCp6MAo25SnsbslYYYe5jQMMrteNCQQ9rBBsxwbdEvHQigEzBD3cwqMvL0nKx6SoR9sdLCHoYYkCo6/24pD1rBWDhgwYIOhBasH29+OT9QB6uGAqAJhmw0m0bgoYiWk2UjGsEhGVSThRhIoe5MVjLDeiRT3a7uAHgh78lvNcZ0/yqOUjl/UYYgWf0LqJu0BSPirdFQ3Legm7VZZuz3fZX9l07uvHbF7e/U/7OBwURAmCPtb8h93hwdWRS3kz+f8EQ8obkt0+yl09GZSEoA+A4TbQCozNuiJ5RNajFfUR+lCiRbarsDY82dtGINIQ9PEVod4FV5H4UMLSOZBo1jYS4DZBcgh6iC+tqJc55fnFMdsm4j4OEPQA8jr39WO8I1iLe2S9wjC9Mqbs+zbxuTuHzFMtRYZv9z/tO/f1Y/azdyC6UNGDUYQGJ5VhmD0ZSjsFnRyFoaKPI/tyPm5rC4de1Buuh2KFfFhRy3aN0l4xCHqwEJ+Ul4G25CRrnshQTSPrFYOgB9nFYcCApXyIhbwZsl4lCPrYidb0eTE3Iwy9eyNJIW+ArFcGgh6kFrcBA2/4rXfmJOux2pr8EPQgOzEpH2JR77Oc5722pX3WY2XNSMD0SgiZq3iNUNPJiUDmMjZc29I/lvWWxylg7+Afgh5EsJyVzyLeVXZ7eIm0AuzLu81ZD9Fsn/WuNgXiIeiBO/MVWJ7zmr2EU9yn0+lojVR7ozVbENDxgaCPl1CCTL88ZCAZzSPu2dkonU4HsrWGQpxm47nZYlPUg+QQ9CDC4cHVgZfhwca9djZyci68/fk3iOjjp7b63GlYUMvHDf9ZN+WRbMJscIL7jkEiLD15fJhgm+0dfN3/nBmH03tYyuu/cSu6dTFm1kcU76Avj+zLd47XjMapJztS5rxvkISAfpEW91z3QqZw95D19VKe0wxFTHwE4h/0pdmpgd6c6eFc78DUbInzvkEGcRje9I/TbHQem0VRH0W8gz7VkRkdM7dpJsZGMx0pzvsGA+UzV0BRb+jLu23T289QDLx1zmmzEDm8g75taHKcekwt+h4anxxq47xvcI7TYjLiTy3+s77hFrRwD3Yw1lUc35x5vXT09epMwJt1CEV95AhYAiFXMLXoa7WCuZ0DYeG0cJjCHyA+fmprKFNuluL18oW59x5K7d9xx/TrHxARvVs9ePa3R18vHb3wwWXxBwURIOlaNxbzdBKJsA9KWTwWDuOR8panIvODQU3CkcqKpeovX6N71+h+uTH57M6H9t9HRHdsICK6+crrvz36eumVd2+GcaggIZHTK/XzbCYGbWdYWnwGqNW4H2qMyb88pOXHjnqfRVT6JKFFvK65v3bVBiJauElr71h6ZKF69J3m/V13EBEtfDC3NrV/R+qxjXdYbRBiiPcFU0vTKydzxCI/219Cc15tzxSuz8zMBB61+str7R9kWF3PNfGfu+MBV8/3MH3e+iUb6MYbCze3vnujZWOSPTLz2xvbdix9f/ndG0R09OyNlr9KPbaGtIYP7gQbYyKnV7YNTdYOzqZwsVRYBExK4bqQgGWgy/9ZxLO6J4YNXamtCzcvb0w9toYuX6jOvFudXtuS1v12f1dy/1+tmltq3bBPA25HUO0nZWI8NlpET6/MFWqljmcT2Wcvct4xhEKq+4SEft8oPbflfIPnb9j4mfQaIqINXcn0xuRS04aIiGZeL80s3Lz87g1aY2jdOE9nrDKvGEHTK/Xt+bahyVI/TXHeMYRlZsbBpD+wjVFfaySkd6Q2LNy8vDG1f6P5lw6zHhPwFSNoeqWhL982NIkZlkpSeEplsGxKZg8pb9yOVu/7gJRXiaTTKyOt9uuk/ivsw4k1qbo3egGWzG7bLGivxxCCHoA7yyLdMuU9lPNos0BDCHoIjJx9G2mL+gB5uy8gp4MBCSHoY4TTgjYQFJHr1CPrYwVBHxeCb5UHcYO5mDJD0MeFNsNd+T6GGafuzbfHP9Z/Bb79COE07/5IsRjsBmMLQR8jklzHBJbE318wwO4NjwFhlvLI+kAg6GMnDoOTIF7g034Otbdr/ws+IegBQFJI+aDwXr0SwJfP7d/Jvvn90bPhHolsfravk33zzWNYOAoaQNBzZ7g4NvHFalhHohGwhK9/WsTrf0Tcky7i9T9yivuPhy8EdWGXWcxHsEVC6waWYJY9w+MUGNFJ61jDUhkI+pgyDMlyum2sZ4ZyvuHj8WEo5xs+7gcWV1AGgh6IJFtHHuSBlFcDgh6WIOUBVIWgF02eRYwDn1Af4AbrDbp6G4x13na3f6b9/+8aXigbSLO73qCrh8FYzwOqAayYD2Ih6AFEYKsM2eRd9z/tUzUNMagbOgR9rEle1Ovrd8OPzgVVzvvUcGDTeRp+89hFff1u+NEhkeU8BnVDh3n0IDWVJs7PzMx0U92wuz3fVW/SuqVoXSeFlA8XKnoV+JkW6a0Gl2ciphhi/t7b811iptuzqtxDL0X8ymsQCAR95PmfAu826+33KNWiaYH0bWz+XldrK0p12RT65rGC1k3kHR5c/UzhusjJkeL3GAptXs2hdjpSLJoX2NLW0Q1w7S12MuBaNWvbd9UpIt/lPBY8CBEqehX4z1y3Zbj9HiUp6gMchrWM8qivo4u+eXwg6GGJJOkcLW5T3kn3hus8S5GTbQxwC5EQIeiBi9BPG5LMqjRrmPVa9zzwhn6IKc/+KA9Zj9NDIBD0cEuw6Rx61kvLPuu1WefBDt6GmPK0/Ee5/QCEuwkGJVGr1cI+BqcSCUmP9pPjx4PalAyr1Qdb4Ypf+J6dXTyU81xXpPhRz+36H52np+exU/0WiMhzWHs+gEBGX4Md6/bmtr17wz0AS67yEBW9avzP+I50Xc+CW/J7qpCbqZbsmd5mQ577+jEW0577/vqU93AA/oWe8mpA0CslqGXlI5r1bj89hHubLVdZz0rpmZkZhy/RRzx5imltC+xHaZcxQGPHCUmbIZbQunEiwBnu0erh+E95ka0bjYcOuH0rpt5vXTVeonKnQC3luRb+CrRucMGUaqS9jkmr63nEvfy3wK3HwxVS7Mn1Svt6mxKc8mIcam+XoYkvP0lrZEtxqOgNQh+b5RGgprifH37xChG1Prqp756lh6pvVk7NXH+neoOS933rG802lba3kwf7u0K8H4DnsVne/ByJqte+oqIHxfEow9mmtM1WJ660Prqp75754Rfn6RvN7DnJLa35LTT94r9XHqXzR2b+hei+L2zK51bpt+M54j28ijcBKx84IcMxAA8IemhAy+Vgw1HbWvUytd5j9Yw/VKY2bMzT/PAXNn0rvSq5/BxtXNfD8cjc4dHGZsOKWqS8whD04Ai/Dntyw2rL/tT0P1/PfKOV3pwnulmdefcUbWQVvecDCCDlF2eHL1ErUWt3x7blR/52amHjGmrd3N3X5GvbpGu+Ow9cz5PrDfyn/OHnTh0m+qhrp/+DgcAh6MEpTqV9cgOdenGe6Erro5uIiP5QOU2tfffcqNDq7US0oXn3llVJoqkXbxKtarAtDnadOMG+ObNnz/SlhUx397bF2eHZxW0dTUREi5TtbG1tatrWtOL5Z/bs8bxH56W9NmnST9YH8jHi8HOn2DefvnAWWS8hSYc3LcVwMNYg9LFZhkMD5EaVVlkPjL7578OX12UuX5lKb8pv8bh17bOIq9FXc2RPz84mOzqSi7PDcy35jiYiqs7Nnm9q2T536RRtZo/Ue609y8mXTqpsPynvP+LZ6OunLxjvAqZY1mMw1oHySDaVnzI+OjBeK+S47xuCcfvzbxDRx09tZT9yaOPUSXki2rIpv+VGlTblPW3Xw3HqS3jj7xYWqkQrDrWpZXtTU7KjlWZXPJG91m5TDjgp7T2kvDYvEx35+OBdI5dHsqnZg6ZQnxhMPNtRmhxqc7MtVPShVPQs5Rkt6xmZxzbJ0yVRu06csAvludm/rVCWFlo3d29rIpo7N1xZQ2uaWhcqZNujb5j49S6nYkzRvFA9+tsbRKv+047kBtu/x2o7Aea7Np9SX9QrVs6TEhU97+icGEyM9VoU7/Uet4OgFx/0+pRnzFlP8s1WpDonIZugNzdbWHi5jS3763fqnUjsg16z1MyZeb1EO1LpheorC8nHNhIR0UL16P+anyPavuWhpUdWvIp9E3gJr584b/92RfqyJgWCnnfrJtWRGR2bKOSMFf3YaKbjAOd9gwCGSfFhH84St0vrmPNXK1FdjS42vLlgOp32M1rLkvrme7SKnW3nFm4S3UH08fC7N9r+KrV/zR3Lz9RfNyumRWPzLvG45yK4IqBGnhhM9IwaH/TSo0dFb49TvW/TujEIPe7NU+yd9GrIFLt+Rhdt4ky/MIufuP+v/2/6g607khveLR2l1P6N2lJl19uuzdNDqcfWeNhmPUFd7BrplFegopc0Oi0h6O3xa+wYBmPtiY97m0uoXPVqNPymkRjyzlvc/+izxdJ7a5rpnfl7d6TSRJcvfPwSG5Vdiv5ADpVRdVUDVxD0vCQSCcvH5Txa5YPerWcK12dmZkhI3NsPCFsGvZN4FTm66Gku5sJNutWooZnXS+/d10zvSFvRR5oCQS/pBVOWf0C99AepsNXw0+n04cHVfpYraMjw0cHJ+szOI/Wjrp3eBmM90M/FdBz3upQnovSOVHrhJu1IBX90oAJJK3pLaN3Yk6qiN2SuYXTUT+5bnjy0e60Y9quv6BtMnZSDk7h3OEUnEKjoSYmKXsD0SvNILON6PBZBb3B+ra/Y6v4Pfx/UkbjlKvftn6xFubd5jXLyv46CGD/7XGhH+M3fnxC2LwWCnnfrJleolTqyqZP9bq+OApUZwtp+NqTD8r9eykclNPW0Zk46nY7uZBWQh4AefdvQ5PhsYt/Io4h6sMZpzDaKEa+XTqcp4hMTQRJiBmNzhRoWtgFxoh7xjHafPDX+HAiRpLNuALypl4kRrYvZMXualgNwi6TDm5ZiOBjrc7iVH64Dud5u5WqTg/pLUv0cmAzCjfsQR19dCXaoFoOxAFKwn1Sj9UBEHhInUanur776zN1fPhz2UcCSPwv7AAD8cjJ1Uo2U15zZs+fMnj3a6seyufrqM9r/ggwQ9BBhu06ciNYE+WBJm/WslkdFLw+0biLpV9PPfGlbyP8VOVlygJ9Qehf2qRrK+YZlvYSnOqS8VCQd3rSk5GCsh+HWX00vfSIOMevtj2H7Nb5lprBoMyS7/U71Tw7lDBTITqMy3OqKz7FZDMZCCL607XDoFX2Ix8A75T3ntf7Jgj9waCO0Epb2IAMEfSSF3rcJ6xg8ZJnz+TYBpnMgNwf3sFNkPVhC0EMIPEx29JbCDm9ix6kA1zYorMBH1oMlBD2I5uEOop7Dq94Meu1BMREscvI7sh7MJB3etKTGYKy0F7vyYx6bFZPy9WgXys7MzIgPROdx7/kiLz/vmN/B2PnTF6YqRHRPJr++efmR/16hB1vvbN5+f7uXa54D53ZsFoOxAF6Ee/nSrTI/jMNwWN17+Nyj34Wwov7VH/Zq33/5O2PXi5V7vppfP3/6QrG6vjtJRDRfof+4+4Hm5OrmFS/58nfGBBweMAh6kBqPwJKhs9Ew7m2WbXByj0PeWa/luyGvr18lIqLmVrpaJUoS0XVqvZOIisMXaHdXd1J7CeJeJAQ9GIU+d1Ojaspr7C9ttUl59o2A+9maOQro+QrdvX3p++bt65uTqylDLy9FP4O4FwlBH22BhfK16VfemCKi2/98cWmz7Ztf+VXl7s/Q1Qd2P3Z/CK3Veons+Z7dci4E5qr01lJe+1Fk1jsJ5fWfb73w8vR1qtyZ6SMimj/9frHyR8rcefUXd37+p+bnI+7FkHR40xIGYw38XyL73NFeInp6/9j8zOn5dF/7tdOvvLX99j/945e2Haa3h1+h3d13JZvXrngy8/R+F/9NerhQ1j7lGVcZJ1Uhb+bwJGQIemr0Jjj5q3/2uT1OVpp89Ye9vIM4rLhvODaLwVgIk5/LU7WIZz/Of1ghIlrbSh9Wv/TIYSKap9a7ieit4Vdo92PpJK0Md8PLxfBcz0qe8uT40taPunZ6PtXVo600WS/rheWvVt2jtA8cVq+UhVaeu+I25Z872su+nt4/xm5JusK1Ct213KW5a3vq/mRzOkMfVs3bSafTT+8fY5vycNj2gs1lCVNem99p4GQ1Si3cnaS8kw3arDT56g97WeyKTN4vf2eM7VfYHuMAFb0UWMrzGwXV4lirwQ17bH+g9ZXXpj+gyt1b+4iIrp0uvVW5Spm7P/zF3Q8YW6vaa9nW2GmDx2EbeKhnpU35epdxOWnZB96XN6d8uE1zNO4Dh4peCixt+aX80/vH2FfdPd7f99gj27Y/kt/OOvJr+7an84+lt21/5Kfb729wtPxKezMn9axWL0uY8rQ8l8Yy5UmX9SEc2TLxVbyl0A9AJZIOb1qK6GBsuJfCCiu3yXHjvuHYrJ+A1t8eVs6gt6Ev84M6ePN27K99le0WgAJa9nEYjEVFryytFy9sj+xDg8/S3mfAafVy5FKewr5gmKS8BSBr2Yd9FJGHoFeT1q4Rv2uRnRxLEU15g1AaODMzMyTfzaEwPOsfgj6S7KfoCC7kzQIp7T1TIOUZwVnPmiSypTzDxgyQ9Z4h6KNHm/Ri+dvQU14TStYrk/KCYfa62hD00WMzRUeelGdCrOvVIKaoj0rKo6j3DEEfSZFIeQ981uMo5wEsIegVIW3Ko6j3iXdR77Wct7hemj14/dzwuZeH3y5OX9ftwvPhGaCo98YU9BODiZUGJ8I4LnCDV8pfmz4/c/r825b/SbsgJutRzvPDJr1oU1+unxu+cK564eXT7y/9vvr2y8MXXh6+8OJP3p6n61fps5/PrKbk6uWXBzttBlnvgS7oWcSP9dZWKHU8i7iPEV0iV8+/UUml+1Ifnjp/LcxDcgIpz492oezy5bLV96+2PtC9revzlT8sXZ2WvP+r+a5MKz34rfubafXdraubk6vp1AXdij6YNhMuLegnBp/tKNVqtUJu5RPahiZrtVqtdwxRL6mgynnjBVbXzl+9a3vzrd9Xi6/9l//22vD5t6fnrxFdO/0K+97ZxtHA8YNf96Zh38buCc2tNH/r0971YuVOdkvY9u3rm5OrV/6WCSrrcc5wS1vULFeYzBERTQwmekZXPmdgvFbIFQpiDyzCRK55EEjKWy9d8GGF7uojovkP6TNriSjZ/shP26lafO0npa3b5t+otD+Sb79WdRj0eub3x8OC9RCe5Z7MfIWa+4iWbhN459XW9d1ERKvnT12YIiK656t95hezjJZqko95TQi3dw+Xn6FHPzHYc3G4tLJ5YyryQSV1r6G9q5U+rNK16SJltAvzi6+d+mDrT7evnS5+QMXXhl95i5qXN9KwYOdX1Mehb8OjqPdczq/P0FsvD1/43633sH8Z7fmu9uofqXXpBNCe7/pqvuur+fV1NhtIPY6i3hXzMsWd7W0hHAd44L+ct9vC2r7uB6aLH1L3I9vo2nSRtrV/OFy8a/dja4lo22O7txFR8bXhIuXblz8NNFzUjGW9nLODwMC2adPX9VXDQ9tMj9iRsK5Xm6Gizx0YvvjsSDmcYwGxGmZu89pt7fdvayaitdva11LxLWpPJ4mI3h5+5W1W7Lfqmvghr3wAAUIKK8ZiHv1UPoUJlmDWvDW/1MO5P99N1eKH1P1IX7P9a9yrd/clCBaiPFaMPfof5wk9+kjw2QPx8HLtLuFE1Hz/crFvYl/U2/+W3d3QVdbHoUHPCFvjTMw5wH+THW1659CjB4nMzMyk0+nQl2Wv57Wnn9b/+Mhzz4V1JACuoEcvjrfbf/PAe0TUT6c+Kilv+Yic+HXDfvRciX1x2j4Exdy6mUKPngf7tYVBcvUyXf6s99ANc8KQ74h7yRkr+kLNDD36AHC9/bcYf1MosS+f22HREyH2aS551rObRkn7OQnEMFb0I8a+TXkk66+iL49kE2Zx/JQQYMr76b14eK0h353Efb3ujf0nm1Dun2fPSY5LnvXmlPc53FqveHdb1GM0VRhD0KfoZCq7nPXlkWwisY+O+anoyyP78p3jpg8J49STxVBAHLGzHSszAUAMQ9C3DU2W+k+msoODLONrtckhX5NwSrNTA73mE0Wud2Bq1ubsb/EZIJHwcxzgWb3i3XMPJ9L9K4AoMl8w1TY0WTtIozRc8pnxRESU6siMjpnbNBNjo5mOVP2XWYwU1Gq+DwYAAvDtp63/2633OIROt0yxrnbuGdVfH+unn942NDlOPabivIfGgziNqAFTcQCAKy3oLefbBDLrBjN57Iifdul2kvsvBq3LtHqPC8Z7/NbJVVGRu3LKfhTUyRjpt59O6et3w48OYRkGYXQVvW3h3uDX4JUC0y4jwc9Ecvscj1zKB4jlOzo28tNV9L1jVn2apdmRY72owXmRP+V/MZjS1++GH+XHUp5H1kc35TG1MVZ0g7GsxcLi/pbU7EG0WoBoOd8dRrxU686zieQ+LxoyZ3p0U14G6NuIZFrULFeo1XDXQF5+Nf2MDPV7uDcA+dX0M+J3HciloUh2qeBU4ZzFevTASXyWu7E5i8TnTQicyAWZeTd2kNGCIejFCXDcNfAbOQlLXgw+C2YzKwlt+vhA0AslT8DpTxXBVtn2TaHnjvbK8yaADX6ngUDKeXwmcAVBD6iyVcBj0XmU/Mowrl45GNOVJeNIX9QHlfJSTbaJD8/zRxtGOXtCUHHPNoVKXDzDrJtcoVYrTAwmEj1ERJQJZsGbmNl+bUVL9PxaLgNogcycETz9hu3L8P74x9rQMblzrKVD7e1HikVOi86zXPYZ0OxUEVTEB3u2+Obv5VoZmwer1s2tNQuO0b4Yrx8fD0GN6z53tBflvH/1qvKGZzLPKe+wP+OnjcNyGYV8iKyC/tatQvbRMW39eES9dILKaP/bYRFvn/I4DTTk/wperjy0cXj0atD88cDQupkYTPSMZoZLtdrKhk2uUMOlsSrz08ORIcHV6N5w7cDYYAnuJD21No7hEY3hNBBIIl999Zm7v3zYcvvgkFWPPpwjAS8CbLIb6vqG29Se7GTvAk4GymS9+UHZ/i59fPNIdr2rrz5Dy1mPWt4z0xIIEDX2We9q0QX9Rho2c0Kv4sEbw9jjzz63h9wU9Qa8k/fuLx/WV/TgDYJeBfWyXrsSysPsyQBzXFhvR42i3sD/XxT1t4WlPMp5P3DBlMpwJRQ4h8ujFIagV0S9mTOhp7zgoVreN5wSrF4lzmlmTrhZz9rxZrjMyj8EvToCX+nMv1Am5DjPemknMtrjOgszrKzXBl0Nj2MOfiAQ9EqRKuu9pXwgJbmTjUg+aZ3ql/OG+6h8+sLZT184G+B+Q8l61og3DLpyKuS/+fsT+q/Aty8hBL1qZMh6Ga6SbZj1gdx2ih/74VN9yhu+cbspS8EuceOQmJSPJwS9gsLNeidXydoT1meXNuUdMoR74HV9KHHPIOWDhaBXU1hZH3ohr+VtQ2UAABf1SURBVBfdgVl5ZkOKj3sMvfKAefTK0rJeTPKK3JdzWtZLkptOOE/5j7p26qv4j7p2cjok/coH/CKY9/bjLFGr1cI+BqcSCUmP9pPjx50/mdOqxTZ4R3DD7Xtbl1ifdyzO/ASZPDWyPQ/H2fDNcbVNdqGsDR5xzDvifY643rZ3b1BHEiBXeYiKXn0sgnnEvZgqXj/e6Dnr5b861PMnD36FvCXDumb+F6n3uRFwAkEfF/q4J9/pLCDiWTRPbF6lf1DVrJf2wOrRotlmJUsz3iugQT0I+njRotk8VGt/R2/nTw7QmT17gp1JImfWS3hIztmsZGn/ZBAJQR9T5qS2maUT4hBr4OONUg3PCjgSkWcRwTmOVS2dk3R405Iag7EG4sdmBQj8rrD+B2PNwo17MXv3n/INx2bDoi2WYJn1wV7visFYABE+6tq568QJ6gpymywBxce9PJ8nIg3r1LuCC6YgGjhd/XRmzx6R11WxEltMyke39V9vGUsDpLxzCHqIDH6JzLbMvnhsn4jYxiOavG45TGqb1/rZApihdQNRwm8oVdugafuLp89dqhC1bu7ua/KyZQ8H7P8W4VxPKvY9E/1dXj1sHD0ZHhD0UJe3exDypvXWeQTZkWLR2Lufu1Rp7c63LJ4+N0fdLdrT/vytt94lIlqTXbMwuUAbN3bu7mhJ6jalfThwe5za+snesp73GEDDHPef1Ej5wEk6j8WSkrNuDOSZhMPuN0vO7lFlmGZzpFj83oO7Pe/6tk/+zcnTAk80bW16fcJWZ8+db+nua1o8fW5ue3dHUve0b/xp/lRTa+ti0/aOJi3iPee74Ug8p7yA7pB2ePLMyeG6rLwCs27Qowdrnu83y3Lw+787FfwxraSNowbVWLddoX6xQktpvvS0z/7p1EJrnhYrtFidPTc8u6g/Kp9p6yHlRY4BSLi8s8w3kJEBgl59Wm3ulre+DUsBhxW9//NBsNNmzBGWbKLK3Fx1tkKtLUREi7OnF+lQe3t1bqF1cwu1dOQ7WrZ1tNLCYiAH4I3IyTwSYt0kZL0NBL1SzJnOHvGc9d64SvlAav9gS/sVWrrzHU3U0Z1n/fmmjr4mIlo8v7BmexPR3Lnh2cXqXIXWeBqoJSJ/CYXJPLTc05fwc4Y8+Ad9eSSbMBuc4L7jiPFfj1hmuucOTLAs05ydD/x08/UC7+ToNCVNj/R1dySJnQaImrrzHR6D3vOta7WIj1XK18t6pLw93sOb5ZFsavZgrZBb+fDEYOLZjtLkUJubbSk8GGs5DGjWcKiW3zyZh//v7zy/Vkv5oDLdBhvIjdbVp26HXqPy1/kcqjWPr/qfdeqNAoOxvKNzYjAx1mvK+fqP21E46MnZP+IQ5+T4CXoi+v7vTglIeVo5YycqgehQIPN5RAo86MOiQNDznkef6siMjk0UcsaKfmw003GA876jRe3Pni5T/tKZyUsVotau/l1LHZFLz49fIvo/9NDfPNWyzuFWuM64FyZy+Q4S4h30bUOT44OJRML4+MB4zV3fBtT2+M+/y7755dd+8N6lS9TV/1TTpecvXaHN64iI5i7RQ198vGndve474VKtS+xW1M9SIAkBV8bmCrVagf9uIKJYxP/yaz/QHqleo5bNRER07X2idUT0Hq0nIqqcfJ6++NTmdZavshHF0j66JyeQEJZAiBK367zb9/QNW/vktr/wckxe6Uv4uk9au37pm6bNjzetu7dlM00uRT97lTnuDX+FvmUfldLefJAv7XwiwO0/cfYlMaOa8jTZAUEPja1+8wgRXd9yKJCtNSzGH75v/fOTl+boUmvXZiKixf/5m8r7Fdrcfe0S3devf6Y+7u23yUhe2os5D/lcSweiSNJ5LBZdfSIikvNoA1zrJliBVPQs5Rk/We88juu4wmp5V7uot2yObKW9/fFEtKJXBmbdNDQxmOgZtf7VwHj96ZWWf0C99Ad+9CnPfvSQ9a766fU1nmyj7aLhHj2X9pxuaij4lOMn5Xm8A8Ab76DPFWqljmzqZL/bq6NAEY///Lu+I941raVjH6Buu/babco/feFsIEkn2weLhgJ/B0AMMa0bTxfCmqh9wZR4DkdfPbduAirkfbE/Bq2x46Sm1jJO4znpzFPj3TdnpmdfmFogWrMr37Fh+ZHvnniXiLr3fGXnNm8HZvbE2Ze07wN8B5yTocuE1o1DuULN1TWwIJHrWw65HYyVIeIZrbS3PxgxE3L8XPp0Yu8u7fs9x88snp2iXfnuDdPnXpimJ7cREV2uLHT/XebhZNOGgA5XAhg3Dgpm3UBjbgt5GSJe75df+4GTrCfbXspHXTv1Ja3bYtZzI55F/J7jZ1Y+3GoM9PeIqLr4r6cu0e7uncn6L/TO5zvgwaH2dqR8IEQHfXkku4+OoV+vKh4pr82lYbxt30nWU6NBWi3pXGWc588K7pL63u2btyabiCovVImS2gs9xH3xJ0fav2V9avf2DviBlA8EKnqQkT7cDels8yt7DrOebDs5kkR8U5IuvTBNNLVmV56I6PLp2X+tLFCmdW6K/jKvf6bbuC/+5Ag1ynrnfwhIQvTwpp+KHoOxPvG+9jWQct5Vf9/DYIDNQZon3XtO6oYvZKOv5jx1U4BXFynZ1OCRFRxu3Cbl9WOz8aHAYKyk0WkJQe8T16D3n/Keh3DdvrDeodpfXUUOEt/5M1/a+QSrnYlIS9UTe3cF2FKvx0/vHkEvDwS9aAh6nykfyCwdV8dg+eR6Qa+xyXG3tb+5oheT8hpvu0PQy0PC6ZWgMj8pH+BETOcteM+0HDffrdDbjJqwUh7iRtIa2RIqep+CrejZTaN8pjyPKTrO+/uGZzas6Cm4Od36K6TCSnkP+0VFLw9U9LCEX6+G3QbW8pbfDnGqvlldT3wu1/Jz/U69a1+dp63+mikDb+eJPcfPuM16w18Rz9yPIklrZEuo6N3iOvr6/d+dmpmZ8ZanAi6qcrILw3O4VvSWQe8wZxsOn2rnAA+J7/AYLKfixCToUdFDfHlO+UgL8PodJwnrcIaM9gTz823mSmqvbXgkDSfXg+T+LOwDgEiSrTVvpvVwfD6HE4cpv+f4GVdFOnu+VuBrAd3wVTZ9IVoeNHaV8qzNBZJA0INQLOX9NPedkzbrnae8t+2z4D6xd5fzgHaY9Q5pgxnOXwJcoXUDrvksybWB3O89uDu4gwqAzf1mPfAz+up/Ho628oHz7QQ4NovFyGSDih7EYWcIlu9iUl7aot6GGnPqkfJSQdCDO57Lef0LPaR82/FPsS8Pu5ZHwxAPNuUbNmR8Ph+iAkEPLoRS+Rry3W3cR6io51HLI+uBEPTgVgynVAJEXbQ/CINeJFYhdqte8d52/FPlvX/iumvz++lzeNa+YOfXmvcwygqKQUUPvlYycCjc+ws27Mx8/3enJOneNPSdr5XZF79doHujHgR93DlctUbCO8EGxf+6PU74L+cN+e4q7pHdMYegjzuRkx09qNefCbBvI/k7EAqcGBSDoAehGSfmmli3fL4DDi8BbbgUgY16xbvDot7PrkEBGIwFcbxdE8uKd21UlvcYrFva5f72iwSk02kKaV0wlvLsACCeUNFDY0E16P00Scp7/8S+PLzW4fF7G49ll4DaXwjqatmZwGm7xoT62ELQg1BKtsIdXu7vJ+V/+PM2V48HuGtQAIIeAEBx6NEDRAMr3rXRV4e1PAAh6CPN7aWwEq4MHB9BDcN6zncBF8fijrLSQutGKTaTFz1fFhTISGyI153KcKmXNuWm3hMiN/KJ+ZrRgqBXh32U47KgEIU45YYHh3coBHkg6NXRMMqR8iGamZkJ+xACo9h5Kw4Q9EqROcp5d28sP8rI0LdxiGv3JvAGPVI+WhD0oAIxC5OFIrYdEtxbPEAIehCHX1Fv2bZyW843fP4nt/2F/svbodowF/WBdMOjuBi9trBE2AeiCAQ9KMJn24r3pwFvS83EthvuZGEJcA5BD0IJm2fpqpxnKc9v2S/nhTkr6tkXe6T9W9+YfWF49o2qt11HsZxnkPIBQtCDaBLey4l9GuA3McZVYb7n+Bn2xX6ce+FU05P5Djp17g0iosWzw//jhdOzb1QXHWwquikPweIf9OWRbMJscIL7jkFeXLP+8Z9/18NkG94TltwuHrlsukKZFt3PTTvzX3myr6X691Nnq0TTs/VD32fK4yShEt5BXx7Zl+8crxmNU092hONdLyE4nEKZ02ZZxHuYUinpRMw3pugvtxHRYpXW3Ks9OHyJ/u4rO5OLZ6doV1/LvdXFyytexDo/iGnQ8F7rpjQ7NdCbMz2c6x3oGSsRYVmmONOyPpCEDXBTnLD+u7v8vbeV/rVKW2lurrXl4erc5WQLnT73m0z3k0mi6ty5dxfmhhdadnfvXHo6+9DgP+KDPU8cKRbRcA8X76BPdWRGxyYKOUPWT4yNZjoOcN43yI/lsqmavkK0zvjUxSvUtO69S8//w7WHnrhvXbJlMytwtY8FTiI+esu6bejbnDx97gXa/GRfE1WJaO6FSuuTfURElOz4wT8Q0dwLw3OUb5G12aJNlETWh4h30LcNTY4PJhIJ4+MD47UhlPPA6Ev79y6d/OWazfTOpe7sXz9MRHTlzOSvK7Se6Ld//MyGL137bPa+dUTr79W91uFevN3IMHRNW/u6t7Jvk01EtGt3E/vpjeFzlO/eWl2sEHtEwpQnokPt7Uj50AmYdZMrmFr0tVrB3M6BOFturF/5zbX1j7dsfuq+98/Nsd+s25Xtf6qL/viZDUT0q88kWpo2Jxd+/fyc613YrAUkrEHvf52Dpg3Jpe+25jfT6XMvnG96Kt9i+xK3Av9kgJQPHaZXQmMhTIhsWk8LV7Sf3qu8/2ByNxH95+RfP9xE97au+K1z4dbygS9m0LS1r/vJvpYNwW4VFCRyeqV+ns3EIGZYgoV1S8Xp4vu0Zh0R0dzJ5+eu/Oba+r9sou89uPvexV8/P3ny+QvUvdnUxJebds2U5EvPy9noB59ETq88RvsSDidVWsy8N/f5QUUPd9EvJ08+/876x1nkt/Q/1fJ+hdYtNeVb+p/K9j+11L4Phpi+jf6aqdCzPrYLpcUW76DXT69sG5qsHZxNOSnlLbr6tRrnQwU74ro3TX/NovzeWw9tfiq7WcSuOdNfGRti1tusx4ByXlW8g55Nr7z1c65QK3U8m8g+e5HzjgGc4FrOy1k411uPASmvMN5B3zY0OU49Kzo2bUOTpX6a4rxjCJyEa9TIrOFCZiEW9TFcDjPmBE2vnFw5ab5taBIzLEOk5A06POBazjtZyCz0Zr0G5bzaML0ydvzcjAlF/eo3j6x+02lDxknhLEPWI+WVJzroyyNZrGYWrob3ELenTNZ7KOe1iHee9U6Em/VI+ThARR9H0VoDQBKGcFcj65HyMcF7rRtQECvqZV4nsiEJj9/L2pb+BL67J86+FODWIECig75taHJS8C4BVvKW8te3HNJX8de3HKJP/i3Q47pV1/OOezF7AXmgogcvolvU+zlsLeuvb+E1PZGFL78gRsTHE4IePIpi1vs/YH4Rr6fFfbCJjI58bCHoIS4id1rSj9B6COjiT45o8ztRyMccgh68i2JR78dttk15w1DkSzuf8L9HLZoNc3IaRrZ2Xe7MzIyT54PaEPTgS1SyPhIHacOQ1E7mYqbT6ZmZGUQ8EIIe4iDqKW/mML5xYydgcMEU+CX5tbLqpXxQ5FxcE3hA0EMAWNZLGPdI+XoaLq4JKklE6IYeiYSkR/vJ8ePh7Pe2vwhlvzakCtbAD8Z+MNZeIGOzwdJPy/EmJpfC3rZ3b9iHYMFVHqKihyBJ0sZhHy/kOeXICavSxwcGYyFgWtaHkrPB7vr7vzuFBeBAAQh6CB7LWa20F5P4gZ9dtIX7kfUQdQh64EXLXN4FPqftf+/B3Uh5UAOCPsIMY4MSjs0y/Ap83qcQpLxBTEZf1YOgB0GCKvD1g70YbgVwAkEPohkKfGqU14ZpPAh3ALcQ9BAOfV7bz8hEsjP+p71DbCHoIXyI8oa0C1mR9eCBpNeaWsKVsfakHYyNKD/Xwbrl5LrZUFIeo6+EK2MBoohNkI8c1PLgGYIe4kW7DCrsAwEQB0EP8cKmxmOCPMQKgh5iR8KUx3LBwBVm3ajDPHiI4dlIOFIsElHxJ0cOtS/dEkrkmsYYbo0DVPQAIWP5rqU8QOAQ9KA++YdekfLAFYIeFIdpNgAIelAcptkASHqtqSVcGesTxmbtibwUFiIEV8YCAIDsEPQAAIpD0AMAKA5BDwCgOP5BXx7JJswGJ7jvGAAAiPgHfXlkX75zvGY0Tj3ZkTLnfQPomafS3/bJv+m/QjkqAAF4B31pdmqgN2d6ONc7MDVb4rxvAA0um4I44x30qY7M6Ji5TTMxNprpSHHeN4AGl01BnPEO+rahyXHqMbXoe2h8cqiN874B9CxTnq0cCaA2AbNucgVTi75WK5jbOQCCsZRH1oPysB59jNiPN8ZhgQTDO3Covf1IsYiVI0F54qZXZkfKE4OYXglyQcpDHIibXnlwNtUzOrA007LU8azt9EqLmfeJBOdDBQBQE+/Wza3plbnegUzHgaXWfFt759RYiajeeKzlqmzIegAADwROr8wVbk20KRcvYnolAIAQvCv6tqHJ8cFEYnD81jyb8kg2le8crxUwvVIqhoFKNcZmcb0rAOHGI4GIyo1HXEHQAzC48QgAAMhOdNCXR7JYzQwAQCRU9AAAisOVsWAtKpfRogsP0JDooG8bmpwUvEsAgHhD6wYAQHEIegAAxSHoAQAUJ+klSJaw1g0AgMZ5ekcp6J2Q9upZaeEdcwvvmFt4x9wK/B1D6wYAQHEIegAAxSHoAQAUh6AHAFAcgh4AQHEIegAAxWHaEwCA4lDRAwAoDkEPAKA4BD0AgOIQ9AAAikPQAwAoDkEPAKA4BD0AgOIQ9AAAikPQAwAoTqWgL49kE4MT2o8Tg4lEIpFIZEfKIR6UnMoj2cQSvGOO4f1xBv+6POKYYOoEfXlkX35K91O2h8ZrtVqt1H8ypXvzgGhiMHWyv1Sr1Wq10vDFHvbvCO+YPbw/DuFfl0dcE0yVoC+P7DvZOZDRfi7NTg305oiI2h7tz4yO4V/WLRNjowMHh9qIiKht6ODA1GyJ8I41gvfHGfzr8oZzgqkR9OWRfSf7jx3ouPVA8WKmI8W+b2vvpItFfFzU5Aq1Qm75h4mx0UxHCu9YI3h/HMK/Li+4J5gKQc/epKUiginNTtV9OmjKI9mei8PHhtrwjjWC98c1/OtySkCCRTLolwcpEonBCas3iSjVkanz2nha8Y7deix1sr80yd46vGP28P64g39djglJsEgGfa5QW1LIlf/55NRUPpVIJBKp/BSN9iSyI2Vqa+9kvUEiKhcvUmd7m/0mFad/x4jY8H4PjdcmtX9eeMfs4f1xDv+63BCUYDV1lIYzNDB+6/vMcMnwKNRq7B0xvyV4x+zh/XEG/7q845hgqgZ9rVYbH2CnMvZuwbLSsPFD4fKbhnfMHt6fxvCvyweOCYZbCQIAKC6SPXoAAHAOQQ8AoDgEPQCA4hD0AACKQ9ADACgOQQ8AoDgEPQCA4hD0AACKQ9ADACgOQQ8AoDgEPQCA4hD0AACKQ9ADACgOQQ8AoDgEPQCA4hD0AACKQ9ADACgOQQ8AoDgEPQCA4hD0AHWVR7LZkfKt/+v+lQAyQNAD1FEe2Xey/9hQm5fXtg0d6z+5D1EPckDQQ6xNDCZY5V0eySYGJ1b86sf5zoOGmC+PZBOJ7EiZVewjg4lEIsEemNB9T0REbUMHO/M/XrFFgJAg6CHWcoXxzvyPJ2jix/nO8UJO95uJsdGBXv0DVB7Jpk72l2qTLP2n8rO9tVqtVhqmfCoxpn2vhXuud2B0DEkPEkDQQ8zlDgxf7En0XBw+sDLVixczHSndAyf3pU72lyZvlfiZpVe0Pdqf0b5v76SLxeWGTaojc+sHgPAg6CHu2h7tz1Cm/9GVTZrS7NSKn6eof7jz5D8jtiGKEPQQdxM/zncOmNrpqY7Mip8z/Y8OHcD4KkQTgh7irTzy7MXhA4UDwxefXZHhbe2dU7Ollc91O5WmNDvV2e5p0g5AoBD0EGflkX1sak3b0MHO/IoMtxxKbRs61n8yNehshNU8nAsQjkStVgv7GACkVB7J7qNjk94m0vt8NUCQEPQAdXkPa8Q8yOT/A85gQKxGOI5DAAAAAElFTkSuQmCC" /><!-- --></p>
+<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" tabindex="-1"></a><span class="fu">par</span>(op)</span></code></pre></div>
+<p>Converse’s (1949) breaking point between two centres lies where their
+pulls are equal, <span class="math inline">d_B = d_{AB} / (1 + \sqrt{P_A
+/ P_B})</span> from the smaller centre B. For the regional centre and
+Town 1:</p>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" tabindex="-1"></a>d_ab <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>((<span class="fu">unlist</span>(centres[<span class="dv">1</span>, <span class="fu">c</span>(<span class="st">&quot;x&quot;</span>, <span class="st">&quot;y&quot;</span>)]) <span class="sc">-</span> <span class="fu">unlist</span>(centres[<span class="dv">2</span>, <span class="fu">c</span>(<span class="st">&quot;x&quot;</span>, <span class="st">&quot;y&quot;</span>)]))<span class="sc">^</span><span class="dv">2</span>)) <span class="sc">/</span> <span class="dv">1000</span></span>
+<span id="cb27-2"><a href="#cb27-2" tabindex="-1"></a><span class="fu">c</span>(<span class="at">distance =</span> d_ab,</span>
+<span id="cb27-3"><a href="#cb27-3" tabindex="-1"></a>  <span class="at">from_town =</span> <span class="fu">breaking_point</span>(d_ab, <span class="at">pop_a =</span> centres<span class="sc">$</span>population[<span class="dv">1</span>], <span class="at">pop_b =</span> centres<span class="sc">$</span>population[<span class="dv">2</span>]))</span>
+<span id="cb27-4"><a href="#cb27-4" tabindex="-1"></a><span class="co">#&gt;  distance from_town </span></span>
+<span id="cb27-5"><a href="#cb27-5" tabindex="-1"></a><span class="co">#&gt; 17.626419  3.797183</span></span></code></pre></div>
+<p>The breaking point lies 3.8 km from Town 1, which is 17.6 km from the
+regional centre.</p>
+</div>
+<div id="functional-regions" class="section level2">
+<h2>Functional regions</h2>
+<p>Intramax (Masser and Brown 1975) groups settlements into functional
+regions by merging, step by step, the two regions whose mutual flows are
+largest relative to their total outflow and inflow, <span class="math inline">T_{ab}/(O_a D_b) + T_{ba}/(O_b D_a)</span>.</p>
+<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" tabindex="-1"></a>im <span class="ot">&lt;-</span> <span class="fu">intramax</span>(od, <span class="at">k =</span> <span class="dv">7</span>)</span>
+<span id="cb28-2"><a href="#cb28-2" tabindex="-1"></a>im</span>
+<span id="cb28-3"><a href="#cb28-3" tabindex="-1"></a><span class="co">#&gt; Intramax aggregation of 169 settlements (168 merges)</span></span>
+<span id="cb28-4"><a href="#cb28-4" tabindex="-1"></a><span class="co">#&gt;   step 1: V010 + V109 (objective 0.000467)</span></span>
+<span id="cb28-5"><a href="#cb28-5" tabindex="-1"></a><span class="co">#&gt;   step 2: V134 + V145 (objective 0.000379)</span></span>
+<span id="cb28-6"><a href="#cb28-6" tabindex="-1"></a><span class="co">#&gt;   step 3: V087 + V092 (objective 0.000315)</span></span>
+<span id="cb28-7"><a href="#cb28-7" tabindex="-1"></a><span class="co">#&gt;   step 4: V053 + V073 (objective 0.000313)</span></span>
+<span id="cb28-8"><a href="#cb28-8" tabindex="-1"></a><span class="co">#&gt;   step 5: V097 + step 3 (objective 0.000265)</span></span>
+<span id="cb28-9"><a href="#cb28-9" tabindex="-1"></a><span class="co">#&gt;   ...</span></span>
+<span id="cb28-10"><a href="#cb28-10" tabindex="-1"></a><span class="co">#&gt;   7 regions: 1 (4), 2 (8), 3 (48), 4 (26), 5 (52), 6 (29), 7 (2)</span></span>
+<span id="cb28-11"><a href="#cb28-11" tabindex="-1"></a><span class="fu">table</span>(<span class="at">region =</span> im<span class="sc">$</span>regions, <span class="at">true_level =</span> s<span class="sc">$</span>true_level)</span>
+<span id="cb28-12"><a href="#cb28-12" tabindex="-1"></a><span class="co">#&gt;       true_level</span></span>
+<span id="cb28-13"><a href="#cb28-13" tabindex="-1"></a><span class="co">#&gt; region  1  2  3  4</span></span>
+<span id="cb28-14"><a href="#cb28-14" tabindex="-1"></a><span class="co">#&gt;      1  1  0  0  3</span></span>
+<span id="cb28-15"><a href="#cb28-15" tabindex="-1"></a><span class="co">#&gt;      2  0  1  0  7</span></span>
+<span id="cb28-16"><a href="#cb28-16" tabindex="-1"></a><span class="co">#&gt;      3  0  1  3 44</span></span>
+<span id="cb28-17"><a href="#cb28-17" tabindex="-1"></a><span class="co">#&gt;      4  0  1  2 23</span></span>
+<span id="cb28-18"><a href="#cb28-18" tabindex="-1"></a><span class="co">#&gt;      5  0  2  3 47</span></span>
+<span id="cb28-19"><a href="#cb28-19" tabindex="-1"></a><span class="co">#&gt;      6  0  1  3 25</span></span>
+<span id="cb28-20"><a href="#cb28-20" tabindex="-1"></a><span class="co">#&gt;      7  0  0  1  1</span></span>
+<span id="cb28-21"><a href="#cb28-21" tabindex="-1"></a>region_col <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;#1B9E77&quot;</span>, <span class="st">&quot;#D95F02&quot;</span>, <span class="st">&quot;#7570B3&quot;</span>, <span class="st">&quot;#E7298A&quot;</span>, <span class="st">&quot;#66A61E&quot;</span>, <span class="st">&quot;#E6AB02&quot;</span>, <span class="st">&quot;#A6761D&quot;</span>)</span>
+<span id="cb28-22"><a href="#cb28-22" tabindex="-1"></a>op <span class="ot">&lt;-</span> <span class="fu">par</span>(<span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">4</span>, <span class="dv">1</span>, <span class="dv">1</span>))</span>
+<span id="cb28-23"><a href="#cb28-23" tabindex="-1"></a><span class="fu">plot</span>(s<span class="sc">$</span>x <span class="sc">/</span> <span class="dv">1000</span>, s<span class="sc">$</span>y <span class="sc">/</span> <span class="dv">1000</span>, <span class="at">asp =</span> <span class="dv">1</span>, <span class="at">pch =</span> <span class="dv">19</span>, <span class="at">col =</span> region_col[im<span class="sc">$</span>regions],</span>
+<span id="cb28-24"><a href="#cb28-24" tabindex="-1"></a>     <span class="at">cex =</span> tier_cex[s<span class="sc">$</span>true_level], <span class="at">xlab =</span> <span class="st">&quot;x (km)&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;y (km)&quot;</span>)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" tabindex="-1"></a><span class="fu">par</span>(op)</span></code></pre></div>
+<p>Small places with strong mutual trips merge first. The regional
+centre, which keeps 100 % of its residents’ trips and receives trips
+from every other settlement, has very large totals and joins late: with
+seven regions it shares its region with 3 settlements.
+<code>as.hclust(im)</code> gives the whole merge tree for
+<code>stats::cutree()</code> and <code>plot()</code>.</p>
+</div>
+<div id="fitting-the-interaction-model" class="section level2">
+<h2>Fitting the interaction model</h2>
+<p>The demo flows were generated with a Huff model with <span class="math inline">\alpha = 1</span> and <span class="math inline">\beta = 2</span>. <code>fit_interaction()</code>
+estimates both by Poisson regression (Flowerdew and Aitkin 1982) in the
+production-constrained member of Wilson’s (1971) family of spatial
+interaction models, here for the health sector with the number of
+hospitals as attractiveness and an internal distance of 1 km for trips
+within a settlement, as in the generator:</p>
+<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" tabindex="-1"></a>health <span class="ot">&lt;-</span> <span class="fu">flow_matrix</span>(region<span class="sc">$</span>flows[region<span class="sc">$</span>flows<span class="sc">$</span>sector <span class="sc">==</span> <span class="st">&quot;health&quot;</span>, ], <span class="at">ids =</span> s<span class="sc">$</span>id)</span>
+<span id="cb30-2"><a href="#cb30-2" tabindex="-1"></a>d_m <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(<span class="fu">dist</span>(s[<span class="fu">c</span>(<span class="st">&quot;x&quot;</span>, <span class="st">&quot;y&quot;</span>)]))</span>
+<span id="cb30-3"><a href="#cb30-3" tabindex="-1"></a>fh <span class="ot">&lt;-</span> <span class="fu">fit_interaction</span>(health, <span class="at">attractiveness =</span> region<span class="sc">$</span>services[, <span class="st">&quot;hospital&quot;</span>], <span class="at">dist =</span> d_m,</span>
+<span id="cb30-4"><a href="#cb30-4" tabindex="-1"></a>                      <span class="at">self =</span> <span class="cn">TRUE</span>, <span class="at">min_dist =</span> <span class="dv">1000</span>)</span>
+<span id="cb30-5"><a href="#cb30-5" tabindex="-1"></a>fh</span>
+<span id="cb30-6"><a href="#cb30-6" tabindex="-1"></a><span class="co">#&gt; Spatial interaction model (production-constrained), Poisson fit on 676 origin-destination pairs</span></span>
+<span id="cb30-7"><a href="#cb30-7" tabindex="-1"></a><span class="co">#&gt;   alpha    1.097 (SE 0.005, quasi-Poisson SE 0.009)</span></span>
+<span id="cb30-8"><a href="#cb30-8" tabindex="-1"></a><span class="co">#&gt;   beta     2.239 (SE 0.012, quasi-Poisson SE 0.022)</span></span>
+<span id="cb30-9"><a href="#cb30-9" tabindex="-1"></a><span class="co">#&gt;   pseudo-R^2 = 0.992, dispersion = 3.25</span></span></code></pre></div>
+<p>The fitted decay, <span class="math inline">\hat\beta =</span> 2.24,
+is steeper than the planted value, because the generator kept only the
+three most likely destinations of every settlement: the long, rare trips
+that would show the slower decay are missing. Fitted to the same Huff
+flows without that cut, the model returns the planted values:</p>
+<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" tabindex="-1"></a>with_hospital <span class="ot">&lt;-</span> <span class="fu">which</span>(region<span class="sc">$</span>services[, <span class="st">&quot;hospital&quot;</span>] <span class="sc">&gt;</span> <span class="dv">0</span>)</span>
+<span id="cb31-2"><a href="#cb31-2" tabindex="-1"></a>pts <span class="ot">&lt;-</span> s[<span class="fu">c</span>(<span class="st">&quot;id&quot;</span>, <span class="st">&quot;x&quot;</span>, <span class="st">&quot;y&quot;</span>)]</span>
+<span id="cb31-3"><a href="#cb31-3" tabindex="-1"></a>p_huff <span class="ot">&lt;-</span> <span class="fu">huff</span>(pts, pts[with_hospital, ], <span class="at">attractiveness =</span> region<span class="sc">$</span>services[with_hospital, <span class="st">&quot;hospital&quot;</span>],</span>
+<span id="cb31-4"><a href="#cb31-4" tabindex="-1"></a>               <span class="at">alpha =</span> <span class="dv">1</span>, <span class="at">beta =</span> <span class="dv">2</span>, <span class="at">min_dist =</span> <span class="dv">1000</span>)<span class="sc">$</span>P</span>
+<span id="cb31-5"><a href="#cb31-5" tabindex="-1"></a>full <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">0</span>, <span class="fu">nrow</span>(s), <span class="fu">nrow</span>(s), <span class="at">dimnames =</span> <span class="fu">list</span>(s<span class="sc">$</span>id, s<span class="sc">$</span>id))</span>
+<span id="cb31-6"><a href="#cb31-6" tabindex="-1"></a>full[, with_hospital] <span class="ot">&lt;-</span> <span class="fu">round</span>(<span class="fl">0.3</span> <span class="sc">*</span> s<span class="sc">$</span>population <span class="sc">*</span> p_huff)</span>
+<span id="cb31-7"><a href="#cb31-7" tabindex="-1"></a>fit_full <span class="ot">&lt;-</span> <span class="fu">fit_interaction</span>(full, <span class="at">attractiveness =</span> region<span class="sc">$</span>services[, <span class="st">&quot;hospital&quot;</span>], <span class="at">dist =</span> d_m,</span>
+<span id="cb31-8"><a href="#cb31-8" tabindex="-1"></a>                            <span class="at">self =</span> <span class="cn">TRUE</span>, <span class="at">min_dist =</span> <span class="dv">1000</span>)</span>
+<span id="cb31-9"><a href="#cb31-9" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">alpha =</span> fit_full<span class="sc">$</span>alpha, <span class="at">beta =</span> fit_full<span class="sc">$</span>beta), <span class="dv">3</span>)</span>
+<span id="cb31-10"><a href="#cb31-10" tabindex="-1"></a><span class="co">#&gt; alpha  beta </span></span>
+<span id="cb31-11"><a href="#cb31-11" tabindex="-1"></a><span class="co">#&gt;     1     2</span></span></code></pre></div>
+<p>The first fit reports a dispersion of 3.25, more than a Poisson model
+allows. It does not come from random variation: the demo flows are
+rounded expected values, and the untruncated fit leaves a dispersion of
+0.03. It comes from the top-three cut, the misspecification that also
+pushes <span class="math inline">\hat\beta</span> to 2.24. With real
+flows, which do vary more than a Poisson model allows, the quasi-Poisson
+standard errors are the more honest ones, but no standard error corrects
+a bias.</p>
+<p>The doubly constrained model keeps the outflow and the inflow of
+every settlement and needs no attractiveness, because its destination
+effects take its place. The untruncated Huff flows are a special case of
+it, with the number of hospitals in the destination effects, so it
+returns the planted decay as well:</p>
+<div class="sourceCode" id="cb32"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" tabindex="-1"></a>fd <span class="ot">&lt;-</span> <span class="fu">fit_interaction</span>(full, <span class="at">dist =</span> d_m, <span class="at">model =</span> <span class="st">&quot;doubly&quot;</span>, <span class="at">self =</span> <span class="cn">TRUE</span>, <span class="at">min_dist =</span> <span class="dv">1000</span>)</span>
+<span id="cb32-2"><a href="#cb32-2" tabindex="-1"></a>fd</span>
+<span id="cb32-3"><a href="#cb32-3" tabindex="-1"></a><span class="co">#&gt; Spatial interaction model (doubly constrained), Poisson fit on 676 origin-destination pairs</span></span>
+<span id="cb32-4"><a href="#cb32-4" tabindex="-1"></a><span class="co">#&gt;   beta     2.000 (SE 0.011, quasi-Poisson SE 0.002)</span></span>
+<span id="cb32-5"><a href="#cb32-5" tabindex="-1"></a><span class="co">#&gt;   pseudo-R^2 = 1.000, dispersion = 0.03</span></span></code></pre></div>
+</div>
+<div id="accessibility-to-hospitals" class="section level2">
+<h2>Accessibility to hospitals</h2>
+<p>The two-step floating catchment area method (Luo and Wang 2003)
+divides the hospitals within reach of each settlement by the population
+they serve; the enhanced version (Luo and Qi 2009) weights them by
+distance inside the catchment. With a 15 km catchment:</p>
+<div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" tabindex="-1"></a>hosp <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">id =</span> s<span class="sc">$</span>id, <span class="at">x =</span> s<span class="sc">$</span>x, <span class="at">y =</span> s<span class="sc">$</span>y, <span class="at">capacity =</span> region<span class="sc">$</span>services[, <span class="st">&quot;hospital&quot;</span>])</span>
+<span id="cb33-2"><a href="#cb33-2" tabindex="-1"></a>hosp <span class="ot">&lt;-</span> hosp[hosp<span class="sc">$</span>capacity <span class="sc">&gt;</span> <span class="dv">0</span>, ]</span>
+<span id="cb33-3"><a href="#cb33-3" tabindex="-1"></a>acc <span class="ot">&lt;-</span> <span class="fu">accessibility_2sfca</span>(s, hosp, <span class="at">d0 =</span> <span class="dv">15000</span>)</span>
+<span id="cb33-4"><a href="#cb33-4" tabindex="-1"></a>acc</span>
+<span id="cb33-5"><a href="#cb33-5" tabindex="-1"></a><span class="co">#&gt; Two-step floating catchment area accessibility, catchment 15000</span></span>
+<span id="cb33-6"><a href="#cb33-6" tabindex="-1"></a><span class="co">#&gt;   169 demand points, 4 supply points (0 without population in reach)</span></span>
+<span id="cb33-7"><a href="#cb33-7" tabindex="-1"></a><span class="co">#&gt;   population-weighted mean accessibility = 3.836e-05; 14.6 % of the population has zero accessibility</span></span>
+<span id="cb33-8"><a href="#cb33-8" tabindex="-1"></a><span class="co"># illustrative linear decay from 1 at the hospital to 0.2 at 15 km</span></span>
+<span id="cb33-9"><a href="#cb33-9" tabindex="-1"></a>acc_decay <span class="ot">&lt;-</span> <span class="fu">accessibility_2sfca</span>(s, hosp, <span class="at">d0 =</span> <span class="dv">15000</span>, <span class="at">decay =</span> <span class="cf">function</span>(d) <span class="dv">1</span> <span class="sc">-</span> <span class="fl">0.8</span> <span class="sc">*</span> d <span class="sc">/</span> <span class="dv">15000</span>)</span>
+<span id="cb33-10"><a href="#cb33-10" tabindex="-1"></a>per_100k <span class="ot">&lt;-</span> <span class="fl">1e5</span> <span class="sc">*</span> acc<span class="sc">$</span>accessibility<span class="sc">$</span>accessibility</span>
+<span id="cb33-11"><a href="#cb33-11" tabindex="-1"></a>shade <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;grey80&quot;</span>, grDevices<span class="sc">::</span><span class="fu">hcl.colors</span>(<span class="dv">4</span>, <span class="st">&quot;Blues 3&quot;</span>, <span class="at">rev =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb33-12"><a href="#cb33-12" tabindex="-1"></a>quartiles <span class="ot">&lt;-</span> <span class="fu">quantile</span>(per_100k[per_100k <span class="sc">&gt;</span> <span class="dv">0</span>], <span class="fu">c</span>(<span class="fl">0.25</span>, <span class="fl">0.5</span>, <span class="fl">0.75</span>))</span>
+<span id="cb33-13"><a href="#cb33-13" tabindex="-1"></a>klass <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(per_100k <span class="sc">==</span> <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">2</span> <span class="sc">+</span> <span class="fu">findInterval</span>(per_100k, quartiles))</span>
+<span id="cb33-14"><a href="#cb33-14" tabindex="-1"></a>op <span class="ot">&lt;-</span> <span class="fu">par</span>(<span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">4</span>, <span class="dv">1</span>, <span class="dv">1</span>))</span>
+<span id="cb33-15"><a href="#cb33-15" tabindex="-1"></a><span class="fu">plot</span>(s<span class="sc">$</span>x <span class="sc">/</span> <span class="dv">1000</span>, s<span class="sc">$</span>y <span class="sc">/</span> <span class="dv">1000</span>, <span class="at">asp =</span> <span class="dv">1</span>, <span class="at">pch =</span> <span class="dv">19</span>, <span class="at">col =</span> shade[klass],</span>
+<span id="cb33-16"><a href="#cb33-16" tabindex="-1"></a>     <span class="at">cex =</span> tier_cex[s<span class="sc">$</span>true_level] <span class="sc">+</span> <span class="fl">0.3</span>, <span class="at">xlab =</span> <span class="st">&quot;x (km)&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;y (km)&quot;</span>)</span>
+<span id="cb33-17"><a href="#cb33-17" tabindex="-1"></a><span class="fu">points</span>(hosp<span class="sc">$</span>x <span class="sc">/</span> <span class="dv">1000</span>, hosp<span class="sc">$</span>y <span class="sc">/</span> <span class="dv">1000</span>, <span class="at">pch =</span> <span class="dv">3</span>, <span class="at">cex =</span> <span class="fl">1.6</span>, <span class="at">lwd =</span> <span class="dv">2</span>, <span class="at">col =</span> <span class="st">&quot;#B91C1C&quot;</span>)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+<div class="sourceCode" id="cb34"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" tabindex="-1"></a><span class="fu">par</span>(op)</span></code></pre></div>
+<p>Darker points have more hospitals per resident within 15 km, grey
+points none; crosses mark the 4 settlements with a hospital. In both
+versions the accessibility of all residents adds up to the 19
+hospitals:</p>
+<div class="sourceCode" id="cb35"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" tabindex="-1"></a><span class="fu">c</span>(<span class="at">plain =</span> <span class="fu">sum</span>(acc<span class="sc">$</span>accessibility<span class="sc">$</span>population <span class="sc">*</span> acc<span class="sc">$</span>accessibility<span class="sc">$</span>accessibility),</span>
+<span id="cb35-2"><a href="#cb35-2" tabindex="-1"></a>  <span class="at">with_decay =</span> <span class="fu">sum</span>(acc_decay<span class="sc">$</span>accessibility<span class="sc">$</span>population <span class="sc">*</span> acc_decay<span class="sc">$</span>accessibility<span class="sc">$</span>accessibility))</span>
+<span id="cb35-3"><a href="#cb35-3" tabindex="-1"></a><span class="co">#&gt;      plain with_decay </span></span>
+<span id="cb35-4"><a href="#cb35-4" tabindex="-1"></a><span class="co">#&gt;         19         19</span></span></code></pre></div>
+</div>
+<div id="how-stable-is-the-integrated-degree" class="section level2">
+<h2>How stable is the integrated degree?</h2>
+<p>The integrated degree rests on sampled flows and on chosen sector
+weights, like any composite indicator (Saisana et al. 2005).
+<code>hierarchy_uncertainty()</code> redraws the trips of every
+settlement in every sector from a multinomial distribution and the
+sector weights from a Dirichlet distribution around the chosen ones,
+recomputes the integrated score and reads its level at the baseline
+class limits. Fisher’s limits are the largest score of each class, so
+the settlement at the top of a class would move up with any rise of its
+score; the limits are therefore moved half-way to the next score
+(<code>u$breaks</code>):</p>
+<div class="sourceCode" id="cb36"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" tabindex="-1"></a>u <span class="ot">&lt;-</span> <span class="fu">hierarchy_uncertainty</span>(region<span class="sc">$</span>flows, <span class="at">ids =</span> s<span class="sc">$</span>id, <span class="at">n =</span> <span class="dv">200</span>, <span class="at">seed =</span> <span class="dv">1</span>)</span>
+<span id="cb36-2"><a href="#cb36-2" tabindex="-1"></a>u</span>
+<span id="cb36-3"><a href="#cb36-3" tabindex="-1"></a><span class="co">#&gt; Stability of the integrated degree: 200 draws (flows: multinomial; sector weights: Dirichlet, concentration 100; baseline class limits)</span></span>
+<span id="cb36-4"><a href="#cb36-4" tabindex="-1"></a><span class="co">#&gt;   mean probability of keeping the baseline level 0.994; 98.2 % of settlements keep it with probability &gt;= 0.9</span></span>
+<span id="cb36-5"><a href="#cb36-5" tabindex="-1"></a><span class="co">#&gt;   mean p_baseline by baseline level: 1: 0.988, 2: 0.972, 3: 0.948, 4: 0.998</span></span>
+<span id="cb36-6"><a href="#cb36-6" tabindex="-1"></a><span class="fu">round</span>(u<span class="sc">$</span>breaks, <span class="dv">3</span>)</span>
+<span id="cb36-7"><a href="#cb36-7" tabindex="-1"></a><span class="co">#&gt; [1] 0.000 0.091 0.328 0.676 1.000</span></span>
+<span id="cb36-8"><a href="#cb36-8" tabindex="-1"></a><span class="fu">table</span>(<span class="at">baseline_level =</span> u<span class="sc">$</span>units<span class="sc">$</span>baseline_level, <span class="at">stable =</span> u<span class="sc">$</span>units<span class="sc">$</span>p_baseline <span class="sc">&gt;=</span> <span class="fl">0.9</span>)</span>
+<span id="cb36-9"><a href="#cb36-9" tabindex="-1"></a><span class="co">#&gt;               stable</span></span>
+<span id="cb36-10"><a href="#cb36-10" tabindex="-1"></a><span class="co">#&gt; baseline_level FALSE TRUE</span></span>
+<span id="cb36-11"><a href="#cb36-11" tabindex="-1"></a><span class="co">#&gt;              1     0    2</span></span>
+<span id="cb36-12"><a href="#cb36-12" tabindex="-1"></a><span class="co">#&gt;              2     0    4</span></span>
+<span id="cb36-13"><a href="#cb36-13" tabindex="-1"></a><span class="co">#&gt;              3     2    9</span></span>
+<span id="cb36-14"><a href="#cb36-14" tabindex="-1"></a><span class="co">#&gt;              4     1  151</span></span>
+<span id="cb36-15"><a href="#cb36-15" tabindex="-1"></a>low <span class="ot">&lt;-</span> u<span class="sc">$</span>units[<span class="fu">order</span>(u<span class="sc">$</span>units<span class="sc">$</span>p_baseline), <span class="fu">c</span>(<span class="st">&quot;id&quot;</span>, <span class="st">&quot;baseline_score&quot;</span>, <span class="st">&quot;baseline_level&quot;</span>, <span class="st">&quot;p_baseline&quot;</span>)]</span>
+<span id="cb36-16"><a href="#cb36-16" tabindex="-1"></a>low<span class="sc">$</span>baseline_score <span class="ot">&lt;-</span> <span class="fu">round</span>(low<span class="sc">$</span>baseline_score, <span class="dv">3</span>)</span>
+<span id="cb36-17"><a href="#cb36-17" tabindex="-1"></a><span class="fu">head</span>(low)</span>
+<span id="cb36-18"><a href="#cb36-18" tabindex="-1"></a><span class="co">#&gt;        id baseline_score baseline_level p_baseline</span></span>
+<span id="cb36-19"><a href="#cb36-19" tabindex="-1"></a><span class="co">#&gt; V112 V112          0.102              3      0.665</span></span>
+<span id="cb36-20"><a href="#cb36-20" tabindex="-1"></a><span class="co">#&gt; M01   M01          0.080              4      0.775</span></span>
+<span id="cb36-21"><a href="#cb36-21" tabindex="-1"></a><span class="co">#&gt; V115 V115          0.114              3      0.860</span></span>
+<span id="cb36-22"><a href="#cb36-22" tabindex="-1"></a><span class="co">#&gt; M07   M07          0.150              3      0.915</span></span>
+<span id="cb36-23"><a href="#cb36-23" tabindex="-1"></a><span class="co">#&gt; T5     T5          0.402              2      0.940</span></span>
+<span id="cb36-24"><a href="#cb36-24" tabindex="-1"></a><span class="co">#&gt; T3     T3          0.617              2      0.950</span></span></code></pre></div>
+<p>3 settlements keep their level in fewer than 90 % of the draws; their
+scores lie close to a class limit, and their tier should be read with
+care.</p>
+</div>
+<div id="the-upper-tail-of-the-size-distribution" class="section level2">
+<h2>The upper tail of the size distribution</h2>
+<p>The Hill (1975) estimator measures the tail exponent from the <span class="math inline">k</span> largest settlements, a complement to the
+rank-size regression. Its value depends on <span class="math inline">k</span>:</p>
+<div class="sourceCode" id="cb37"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" tabindex="-1"></a>hl <span class="ot">&lt;-</span> <span class="fu">hill_alpha</span>(s<span class="sc">$</span>population, <span class="at">k =</span> <span class="dv">40</span>)</span>
+<span id="cb37-2"><a href="#cb37-2" tabindex="-1"></a>hl</span>
+<span id="cb37-3"><a href="#cb37-3" tabindex="-1"></a><span class="co">#&gt; Hill estimate of the tail exponent from the 40 largest of 169 settlements (above 760)</span></span>
+<span id="cb37-4"><a href="#cb37-4" tabindex="-1"></a><span class="co">#&gt;   alpha = 0.803 (SE 0.127); Zipf&#39;s law is alpha = 1</span></span>
+<span id="cb37-5"><a href="#cb37-5" tabindex="-1"></a><span class="fu">plot</span>(hl)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+<div class="sourceCode" id="cb38"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" tabindex="-1"></a>hl<span class="sc">$</span>kplot[hl<span class="sc">$</span>kplot<span class="sc">$</span>k <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">10</span>, <span class="dv">20</span>, <span class="dv">40</span>, <span class="dv">80</span>, <span class="dv">120</span>), ]</span>
+<span id="cb38-2"><a href="#cb38-2" tabindex="-1"></a><span class="co">#&gt;       k     alpha         se threshold</span></span>
+<span id="cb38-3"><a href="#cb38-3" tabindex="-1"></a><span class="co">#&gt; 10   10 0.6875410 0.21741956      4244</span></span>
+<span id="cb38-4"><a href="#cb38-4" tabindex="-1"></a><span class="co">#&gt; 20   20 0.5800131 0.12969488      1305</span></span>
+<span id="cb38-5"><a href="#cb38-5" tabindex="-1"></a><span class="co">#&gt; 40   40 0.8027933 0.12693276       760</span></span>
+<span id="cb38-6"><a href="#cb38-6" tabindex="-1"></a><span class="co">#&gt; 80   80 1.0712421 0.11976851       501</span></span>
+<span id="cb38-7"><a href="#cb38-7" tabindex="-1"></a><span class="co">#&gt; 120 120 1.0326507 0.09426768       327</span></span></code></pre></div>
+<p>The estimate moves from 0.58 at <span class="math inline">k =
+20</span> to 1.07 at <span class="math inline">k = 80</span>, which
+crosses the tiers: the synthetic region has no single power-law tail,
+and the rank-size exponent of 0.84 summarises all 169 settlements at
+once.</p>
+<p>The power-law fit of Clauset et al. (2009) chooses the start of the
+tail itself, by the Kolmogorov-Smirnov distance between the sizes and
+the fitted law, and tests the fit by a bootstrap:</p>
+<div class="sourceCode" id="cb39"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" tabindex="-1"></a>pl <span class="ot">&lt;-</span> <span class="fu">power_law_tail</span>(s<span class="sc">$</span>population, <span class="at">n_boot =</span> <span class="dv">200</span>, <span class="at">seed =</span> <span class="dv">1</span>)</span>
+<span id="cb39-2"><a href="#cb39-2" tabindex="-1"></a>pl</span>
+<span id="cb39-3"><a href="#cb39-3" tabindex="-1"></a><span class="co">#&gt; Power-law tail: alpha = 1.977 (SE 0.082) above xmin = 263, 142 of 169 sizes</span></span>
+<span id="cb39-4"><a href="#cb39-4" tabindex="-1"></a><span class="co">#&gt;   tail index alpha - 1 = 0.977 (as in rank_size() and hill_alpha(); Zipf&#39;s law is 1)</span></span>
+<span id="cb39-5"><a href="#cb39-5" tabindex="-1"></a><span class="co">#&gt;   Kolmogorov-Smirnov distance 0.096; bootstrap p-value 0.00 (200 samples)</span></span>
+<span id="cb39-6"><a href="#cb39-6" tabindex="-1"></a><span class="fu">plot</span>(pl)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+<p>Its exponent, 1.98, is that of the density; the tail index <span class="math inline">\alpha - 1</span> = 0.98 is on the scale of the Hill
+and rank-size exponents, for which Zipf’s law is 1. None of the 200
+synthetic samples is as far from its fitted law as the data (p = 0);
+Clauset et al. rule a power law out below 0.1, and here it is ruled out:
+the populations of the synthetic region are drawn from four log-normal
+tiers.</p>
+</div>
+<div id="everything-in-one-call" class="section level2">
+<h2>Everything in one call</h2>
+<p><code>settlement_hierarchy()</code> runs the core analyses the inputs
+allow and returns one row per settlement with the key columns. By
+default the functional level rests on the ubiquity score;
+<code>functional_classes</code> and <code>integrated_classes</code> pass
+their own arguments to <code>classify_hierarchy()</code> for each
+level.</p>
+<div class="sourceCode" id="cb40"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" tabindex="-1"></a>h <span class="ot">&lt;-</span> <span class="fu">settlement_hierarchy</span>(region<span class="sc">$</span>settlements, region<span class="sc">$</span>services, region<span class="sc">$</span>flows)</span>
+<span id="cb40-2"><a href="#cb40-2" tabindex="-1"></a>h</span>
+<span id="cb40-3"><a href="#cb40-3" tabindex="-1"></a><span class="co">#&gt; Settlement hierarchy of 169 settlements</span></span>
+<span id="cb40-4"><a href="#cb40-4" tabindex="-1"></a><span class="co">#&gt;   functional levels (ubiquity centrality): 1: 1, 2: 6, 3: 8, 4: 154; scalogram CR = 0.921</span></span>
+<span id="cb40-5"><a href="#cb40-5" tabindex="-1"></a><span class="co">#&gt;   integrated levels (4 sectors): 1: 2, 2: 4, 3: 11, 4: 152</span></span>
+<span id="cb40-6"><a href="#cb40-6" tabindex="-1"></a><span class="co">#&gt;   agreement of the two hierarchies: 0.953 exact, weighted kappa = 0.820</span></span>
+<span id="cb40-7"><a href="#cb40-7" tabindex="-1"></a><span class="co">#&gt;   nodal regions: 1 terminal centre</span></span>
+<span id="cb40-8"><a href="#cb40-8" tabindex="-1"></a><span class="co">#&gt;   among the 7 level 1-2 centres: functional polycentricity = 0.495, largest receives 72.4 % of their inflow</span></span>
+<span id="cb40-9"><a href="#cb40-9" tabindex="-1"></a><span class="co">#&gt;   rank-size alpha = 0.841</span></span>
+<span id="cb40-10"><a href="#cb40-10" tabindex="-1"></a><span class="co">#&gt; Use summary() for details and $settlements for the table.</span></span>
+<span id="cb40-11"><a href="#cb40-11" tabindex="-1"></a><span class="fu">summary</span>(h)</span>
+<span id="cb40-12"><a href="#cb40-12" tabindex="-1"></a><span class="co">#&gt; Settlement hierarchy of 169 settlements</span></span>
+<span id="cb40-13"><a href="#cb40-13" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb40-14"><a href="#cb40-14" tabindex="-1"></a><span class="co">#&gt; Functional levels (services, ubiquity centrality):</span></span>
+<span id="cb40-15"><a href="#cb40-15" tabindex="-1"></a><span class="co">#&gt; level</span></span>
+<span id="cb40-16"><a href="#cb40-16" tabindex="-1"></a><span class="co">#&gt;   1   2   3   4 </span></span>
+<span id="cb40-17"><a href="#cb40-17" tabindex="-1"></a><span class="co">#&gt;   1   6   8 154 </span></span>
+<span id="cb40-18"><a href="#cb40-18" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb40-19"><a href="#cb40-19" tabindex="-1"></a><span class="co">#&gt; Scalogram:</span></span>
+<span id="cb40-20"><a href="#cb40-20" tabindex="-1"></a><span class="co">#&gt; n_errors       CR      MMR       CS </span></span>
+<span id="cb40-21"><a href="#cb40-21" tabindex="-1"></a><span class="co">#&gt;      400   0.9211   0.8592   0.4398 </span></span>
+<span id="cb40-22"><a href="#cb40-22" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb40-23"><a href="#cb40-23" tabindex="-1"></a><span class="co">#&gt; Integrated levels (sector flows):</span></span>
+<span id="cb40-24"><a href="#cb40-24" tabindex="-1"></a><span class="co">#&gt; level</span></span>
+<span id="cb40-25"><a href="#cb40-25" tabindex="-1"></a><span class="co">#&gt;   1   2   3   4 </span></span>
+<span id="cb40-26"><a href="#cb40-26" tabindex="-1"></a><span class="co">#&gt;   2   4  11 152 </span></span>
+<span id="cb40-27"><a href="#cb40-27" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb40-28"><a href="#cb40-28" tabindex="-1"></a><span class="co">#&gt; Agreement of functional and integrated levels:</span></span>
+<span id="cb40-29"><a href="#cb40-29" tabindex="-1"></a><span class="co">#&gt; agreement     kappa  spearman </span></span>
+<span id="cb40-30"><a href="#cb40-30" tabindex="-1"></a><span class="co">#&gt;    0.9527    0.8201    0.8103 </span></span>
+<span id="cb40-31"><a href="#cb40-31" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb40-32"><a href="#cb40-32" tabindex="-1"></a><span class="co">#&gt; Nodal regions (settlements per terminal centre):</span></span>
+<span id="cb40-33"><a href="#cb40-33" tabindex="-1"></a><span class="co">#&gt;  R1 </span></span>
+<span id="cb40-34"><a href="#cb40-34" tabindex="-1"></a><span class="co">#&gt; 169 </span></span>
+<span id="cb40-35"><a href="#cb40-35" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb40-36"><a href="#cb40-36" tabindex="-1"></a><span class="co">#&gt; Polycentricity among the level 1 and 2 centres (functional levels):</span></span>
+<span id="cb40-37"><a href="#cb40-37" tabindex="-1"></a><span class="co">#&gt;                   centres functional_polycentricity                 top_share </span></span>
+<span id="cb40-38"><a href="#cb40-38" tabindex="-1"></a><span class="co">#&gt;                         7                     0.495                    0.7242 </span></span>
+<span id="cb40-39"><a href="#cb40-39" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb40-40"><a href="#cb40-40" tabindex="-1"></a><span class="co">#&gt; Flow system (all settlements):</span></span>
+<span id="cb40-41"><a href="#cb40-41" tabindex="-1"></a><span class="co">#&gt;                         n                total_flow                     links </span></span>
+<span id="cb40-42"><a href="#cb40-42" tabindex="-1"></a><span class="co">#&gt;                       169                   160,361                       891 </span></span>
+<span id="cb40-43"><a href="#cb40-43" tabindex="-1"></a><span class="co">#&gt;                   density               reciprocity                   entropy </span></span>
+<span id="cb40-44"><a href="#cb40-44" tabindex="-1"></a><span class="co">#&gt;                   0.03138                  0.005643                    0.5221 </span></span>
+<span id="cb40-45"><a href="#cb40-45" tabindex="-1"></a><span class="co">#&gt; functional_polycentricity                 top_share </span></span>
+<span id="cb40-46"><a href="#cb40-46" tabindex="-1"></a><span class="co">#&gt;                    0.8895                    0.6741 </span></span>
+<span id="cb40-47"><a href="#cb40-47" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb40-48"><a href="#cb40-48" tabindex="-1"></a><span class="co">#&gt; Rank-size:</span></span>
+<span id="cb40-49"><a href="#cb40-49" tabindex="-1"></a><span class="co">#&gt;     alpha        se r_squared         n </span></span>
+<span id="cb40-50"><a href="#cb40-50" tabindex="-1"></a><span class="co">#&gt;    0.8413   0.09152    0.9574       169 </span></span>
+<span id="cb40-51"><a href="#cb40-51" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb40-52"><a href="#cb40-52" tabindex="-1"></a><span class="co">#&gt; Primacy:</span></span>
+<span id="cb40-53"><a href="#cb40-53" tabindex="-1"></a><span class="co">#&gt;    two_city   four_city eleven_city </span></span>
+<span id="cb40-54"><a href="#cb40-54" tabindex="-1"></a><span class="co">#&gt;       8.258       3.065       3.125 </span></span>
+<span id="cb40-55"><a href="#cb40-55" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb40-56"><a href="#cb40-56" tabindex="-1"></a><span class="co">#&gt; Clark-Evans:</span></span>
+<span id="cb40-57"><a href="#cb40-57" tabindex="-1"></a><span class="co">#&gt;     r_obs     r_exp         R         z         p </span></span>
+<span id="cb40-58"><a href="#cb40-58" tabindex="-1"></a><span class="co">#&gt;     2,359     1,939     1.217     5.388 7.109e-08 </span></span>
+<span id="cb40-59"><a href="#cb40-59" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb40-60"><a href="#cb40-60" tabindex="-1"></a><span class="co">#&gt; Spacing of centres by level:</span></span>
+<span id="cb40-61"><a href="#cb40-61" tabindex="-1"></a><span class="co">#&gt;   level   n   spacing</span></span>
+<span id="cb40-62"><a href="#cb40-62" tabindex="-1"></a><span class="co">#&gt; 1     1   1        NA</span></span>
+<span id="cb40-63"><a href="#cb40-63" tabindex="-1"></a><span class="co">#&gt; 2     2   7 17290.738</span></span>
+<span id="cb40-64"><a href="#cb40-64" tabindex="-1"></a><span class="co">#&gt; 3     3  15  9914.885</span></span>
+<span id="cb40-65"><a href="#cb40-65" tabindex="-1"></a><span class="co">#&gt; 4     4 169  2358.849</span></span>
+<span id="cb40-66"><a href="#cb40-66" tabindex="-1"></a><span class="fu">head</span>(h<span class="sc">$</span>settlements[, <span class="fu">c</span>(<span class="st">&quot;id&quot;</span>, <span class="st">&quot;population&quot;</span>, <span class="st">&quot;centrality&quot;</span>, <span class="st">&quot;functional_level&quot;</span>, <span class="st">&quot;pagerank&quot;</span>,</span>
+<span id="cb40-67"><a href="#cb40-67" tabindex="-1"></a>                       <span class="st">&quot;parent&quot;</span>, <span class="st">&quot;integrated_level&quot;</span>, <span class="st">&quot;nearest_higher&quot;</span>)])</span>
+<span id="cb40-68"><a href="#cb40-68" tabindex="-1"></a><span class="co">#&gt;   id population centrality functional_level    pagerank parent integrated_level</span></span>
+<span id="cb40-69"><a href="#cb40-69" tabindex="-1"></a><span class="co">#&gt; 1 R1     242399   673.8771                1 0.367863285   &lt;NA&gt;                1</span></span>
+<span id="cb40-70"><a href="#cb40-70" tabindex="-1"></a><span class="co">#&gt; 2 T1      18275   128.8771                2 0.005431336     R1                3</span></span>
+<span id="cb40-71"><a href="#cb40-71" tabindex="-1"></a><span class="co">#&gt; 3 T2      29354   150.5438                2 0.050810799     R1                1</span></span>
+<span id="cb40-72"><a href="#cb40-72" tabindex="-1"></a><span class="co">#&gt; 4 T3      24722   240.5438                2 0.040052031     R1                2</span></span>
+<span id="cb40-73"><a href="#cb40-73" tabindex="-1"></a><span class="co">#&gt; 5 T4      16209   139.7104                2 0.020215096     R1                2</span></span>
+<span id="cb40-74"><a href="#cb40-74" tabindex="-1"></a><span class="co">#&gt; 6 T5      25013   186.3771                2 0.013973928     R1                2</span></span>
+<span id="cb40-75"><a href="#cb40-75" tabindex="-1"></a><span class="co">#&gt;   nearest_higher</span></span>
+<span id="cb40-76"><a href="#cb40-76" tabindex="-1"></a><span class="co">#&gt; 1           &lt;NA&gt;</span></span>
+<span id="cb40-77"><a href="#cb40-77" tabindex="-1"></a><span class="co">#&gt; 2             R1</span></span>
+<span id="cb40-78"><a href="#cb40-78" tabindex="-1"></a><span class="co">#&gt; 3             R1</span></span>
+<span id="cb40-79"><a href="#cb40-79" tabindex="-1"></a><span class="co">#&gt; 4             R1</span></span>
+<span id="cb40-80"><a href="#cb40-80" tabindex="-1"></a><span class="co">#&gt; 5             R1</span></span>
+<span id="cb40-81"><a href="#cb40-81" tabindex="-1"></a><span class="co">#&gt; 6             R1</span></span></code></pre></div>
+</div>
+<div id="references" class="section level2">
+<h2>References</h2>
+<p>Battiston, F., Nicosia, V. and Latora, V. (2014). Structural measures
+for multiplex networks. <em>Physical Review E</em>, 89(3), 032804. <a href="https://doi.org/10.1103/PhysRevE.89.032804" class="uri">https://doi.org/10.1103/PhysRevE.89.032804</a></p>
+<p>Berry, B. J. L. and Garrison, W. L. (1958). The functional bases of
+the central place hierarchy. <em>Economic Geography</em>, 34(2),
+145-154. <a href="https://doi.org/10.2307/142299" class="uri">https://doi.org/10.2307/142299</a></p>
+<p>Brin, S. and Page, L. (1998). The anatomy of a large-scale
+hypertextual Web search engine. <em>Computer Networks and ISDN
+Systems</em>, 30(1-7), 107-117. <a href="https://doi.org/10.1016/S0169-7552(98)00110-X" class="uri">https://doi.org/10.1016/S0169-7552(98)00110-X</a></p>
+<p>Burger, M. and Meijers, E. (2012). Form follows function? Linking
+morphological and functional polycentricity. <em>Urban Studies</em>,
+49(5), 1127-1149. <a href="https://doi.org/10.1177/0042098011407095" class="uri">https://doi.org/10.1177/0042098011407095</a></p>
+<p>Christaller, W. (1966). <em>Central Places in Southern Germany</em>.
+Translated by C. W. Baskin. Prentice-Hall.</p>
+<p>Clark, P. J. and Evans, F. C. (1954). Distance to nearest neighbor as
+a measure of spatial relationships in populations. <em>Ecology</em>,
+35(4), 445-453. <a href="https://doi.org/10.2307/1931034" class="uri">https://doi.org/10.2307/1931034</a></p>
+<p>Clauset, A., Shalizi, C. R. and Newman, M. E. J. (2009). Power-law
+distributions in empirical data. <em>SIAM Review</em>, 51(4), 661-703.
+<a href="https://doi.org/10.1137/070710111" class="uri">https://doi.org/10.1137/070710111</a></p>
+<p>Cohen, J. (1968). Weighted kappa: nominal scale agreement provision
+for scaled disagreement or partial credit. <em>Psychological
+Bulletin</em>, 70(4), 213-220. <a href="https://doi.org/10.1037/h0026256" class="uri">https://doi.org/10.1037/h0026256</a></p>
+<p>Converse, P. D. (1949). New laws of retail gravitation. <em>Journal
+of Marketing</em>, 14(3), 379-384. <a href="https://doi.org/10.2307/1248191" class="uri">https://doi.org/10.2307/1248191</a></p>
+<p>Davies, W. K. D. (1967). Centrality and the central place hierarchy.
+<em>Urban Studies</em>, 4(1), 61-79. <a href="https://doi.org/10.1080/00420986720080041" class="uri">https://doi.org/10.1080/00420986720080041</a></p>
+<p>Fisher, W. D. (1958). On grouping for maximum homogeneity.
+<em>Journal of the American Statistical Association</em>, 53(284),
+789-798. <a href="https://doi.org/10.1080/01621459.1958.10501479" class="uri">https://doi.org/10.1080/01621459.1958.10501479</a></p>
+<p>Flowerdew, R. and Aitkin, M. (1982). A method of fitting the gravity
+model based on the Poisson distribution. <em>Journal of Regional
+Science</em>, 22(2), 191-202. <a href="https://doi.org/10.1111/j.1467-9787.1982.tb00744.x" class="uri">https://doi.org/10.1111/j.1467-9787.1982.tb00744.x</a></p>
+<p>Gabaix, X. and Ibragimov, R. (2011). Rank - 1/2: a simple way to
+improve the OLS estimation of tail exponents. <em>Journal of Business
+and Economic Statistics</em>, 29(1), 24-39. <a href="https://doi.org/10.1198/jbes.2009.06157" class="uri">https://doi.org/10.1198/jbes.2009.06157</a></p>
+<p>Green, N. (2007). Functional polycentricity: a formal definition in
+terms of social network analysis. <em>Urban Studies</em>, 44(11),
+2077-2103. <a href="https://doi.org/10.1080/00420980701518941" class="uri">https://doi.org/10.1080/00420980701518941</a></p>
+<p>Guttman, L. (1944). A basis for scaling qualitative data.
+<em>American Sociological Review</em>, 9(2), 139-150. <a href="https://doi.org/10.2307/2086306" class="uri">https://doi.org/10.2307/2086306</a></p>
+<p>Hill, B. M. (1975). A simple general approach to inference about the
+tail of a distribution. <em>The Annals of Statistics</em>, 3(5),
+1163-1174. <a href="https://doi.org/10.1214/aos/1176343247" class="uri">https://doi.org/10.1214/aos/1176343247</a></p>
+<p>Huff, D. L. (1964). Defining and estimating a trading area.
+<em>Journal of Marketing</em>, 28(3), 34-38. <a href="https://doi.org/10.2307/1249154" class="uri">https://doi.org/10.2307/1249154</a></p>
+<p>Jefferson, M. (1939). The law of the primate city. <em>Geographical
+Review</em>, 29(2), 226-232. <a href="https://doi.org/10.2307/209944" class="uri">https://doi.org/10.2307/209944</a></p>
+<p>Jenks, G. F. (1967). The data model concept in statistical mapping.
+<em>International Yearbook of Cartography</em>, 7, 186-190.</p>
+<p>Jiang, B. (2013). Head/tail breaks: a new classification scheme for
+data with a heavy-tailed distribution. <em>The Professional
+Geographer</em>, 65(3), 482-494. <a href="https://doi.org/10.1080/00330124.2012.700499" class="uri">https://doi.org/10.1080/00330124.2012.700499</a></p>
+<p>Kleinberg, J. M. (1999). Authoritative sources in a hyperlinked
+environment. <em>Journal of the ACM</em>, 46(5), 604-632. <a href="https://doi.org/10.1145/324133.324140" class="uri">https://doi.org/10.1145/324133.324140</a></p>
+<p>Limtanakool, N., Dijst, M. and Schwanen, T. (2007). A theoretical
+framework and methodology for characterising national urban systems on
+the basis of flows of people: empirical evidence for France and Germany.
+<em>Urban Studies</em>, 44(11), 2123-2145. <a href="https://doi.org/10.1080/00420980701518990" class="uri">https://doi.org/10.1080/00420980701518990</a></p>
+<p>Luo, W. and Qi, Y. (2009). An enhanced two-step floating catchment
+area (E2SFCA) method for measuring spatial accessibility to primary care
+physicians. <em>Health and Place</em>, 15(4), 1100-1107. <a href="https://doi.org/10.1016/j.healthplace.2009.06.002" class="uri">https://doi.org/10.1016/j.healthplace.2009.06.002</a></p>
+<p>Luo, W. and Wang, F. (2003). Measures of spatial accessibility to
+health care in a GIS environment: synthesis and a case study in the
+Chicago region. <em>Environment and Planning B</em>, 30(6), 865-884. <a href="https://doi.org/10.1068/b29120" class="uri">https://doi.org/10.1068/b29120</a></p>
+<p>Marshall, J. U. (1969). <em>The Location of Service Towns</em>.
+University of Toronto Press.</p>
+<p>Masser, I. and Brown, P. J. B. (1975). Hierarchical aggregation
+procedures for interaction data. <em>Environment and Planning A</em>,
+7(5), 509-523. <a href="https://doi.org/10.1068/a070509" class="uri">https://doi.org/10.1068/a070509</a></p>
+<p>Menzel, H. (1953). A new coefficient for scalogram analysis.
+<em>Public Opinion Quarterly</em>, 17(2), 268-280. <a href="https://doi.org/10.1086/266460" class="uri">https://doi.org/10.1086/266460</a></p>
+<p>Nystuen, J. D. and Dacey, M. F. (1961). A graph theory interpretation
+of nodal regions. <em>Papers of the Regional Science Association</em>,
+7(1), 29-42. <a href="https://doi.org/10.1007/BF01969070" class="uri">https://doi.org/10.1007/BF01969070</a></p>
+<p>Opsahl, T., Agneessens, F. and Skvoretz, J. (2010). Node centrality
+in weighted networks: generalizing degree and shortest paths. <em>Social
+Networks</em>, 32(3), 245-251. <a href="https://doi.org/10.1016/j.socnet.2010.03.006" class="uri">https://doi.org/10.1016/j.socnet.2010.03.006</a></p>
+<p>Saisana, M., Saltelli, A. and Tarantola, S. (2005). Uncertainty and
+sensitivity analysis techniques as tools for the quality assessment of
+composite indicators. <em>Journal of the Royal Statistical Society
+A</em>, 168(2), 307-323. <a href="https://doi.org/10.1111/j.1467-985X.2005.00350.x" class="uri">https://doi.org/10.1111/j.1467-985X.2005.00350.x</a></p>
+<p>Wilson, A. G. (1971). A family of spatial interaction models, and
+associated developments. <em>Environment and Planning A</em>, 3(1),
+1-32. <a href="https://doi.org/10.1068/a030001" class="uri">https://doi.org/10.1068/a030001</a></p>
+<p>Zipf, G. K. (1949). <em>Human Behavior and the Principle of Least
+Effort</em>. Addison-Wesley.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+
+</body>
+</html>
